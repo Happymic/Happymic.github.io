@@ -269,6 +269,11 @@ defaults:
       layout: talk
       author_profile: true
       share: true
+  # robot-latency results page: keep out of sitemap.xml
+  - scope:
+      path: "robot-latency"
+    values:
+      sitemap: false
 
 
 # Sass/SCSS
