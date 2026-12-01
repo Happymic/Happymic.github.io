@@ -45,19 +45,25 @@
   const renderers = {};
   // Four tabs; each shows one or more sections. Old links (#gpu, #thor, ...) open the
   // tab that holds that section and scroll to it.
-  const GROUPS = { rooms: ["rooms"], delay: ["overview", "latency", "replays", "thor"], chips: ["tpu", "gpu"], more: ["agentic", "methods"] };
-  const HOME = "rooms";
+  const GROUPS = { overview: ["overview", "methods"], rooms: ["rooms"], delay: ["latency", "replays", "thor"], chips: ["tpu", "gpu"], agents: ["agentic"] };
+  const HOME = "overview";
   function groupOf(id) { for (const g in GROUPS) if (g === id || GROUPS[g].includes(id)) return g; return null; }
   function showTab(id) {
-    let g = groupOf(id);
+    let g = groupOf(id), target = null;
+    if (!g && id) {
+      // the id of something inside a section (an experiment card): open its tab and scroll to it
+      const el = document.getElementById(id);
+      const sec = el && el.closest("section.tab");
+      if (sec) { g = groupOf(sec.id); target = el; }
+    }
     if (!g) { g = HOME; id = HOME; }
     const ids = GROUPS[g];
     $$("nav.tabs button[data-tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === g ? "true" : "false"));
     $$("section.tab").forEach((s) => s.classList.toggle("active", ids.includes(s.id)));
     ids.forEach((k) => { if (renderers[k] && !rendered[k]) { renderers[k](); rendered[k] = true; } });
     $$("video").forEach((v) => { if (!v.closest("section.tab.active")) v.pause(); });
-    if (id !== g && id !== ids[0] && $("#" + id)) $("#" + id).scrollIntoView();
-    else window.scrollTo(0, 0);
+    if (!target && id !== g && id !== ids[0] && $("#" + id)) target = $("#" + id);
+    if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
   }
   function rerenderAll() {
     for (const k in rendered) rendered[k] = false;
