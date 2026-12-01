@@ -253,3 +253,4 @@ details.cv-call > summary b { color: var(--accent); }
 pre.cv-code, pre.cv-out { margin: 6px 0 8px 106px; padding: 8px 10px; font: 0.8rem/1.4 var(--mono); border: 1px solid var(--line); background: var(--surface-1); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 460px; overflow: auto; }
 pre.cv-out { color: var(--text-secondary); }
 @media (max-width: 760px) { pre.cv-code, pre.cv-out { margin-left: 0; } }
+.cv-sw.gap { background: var(--surface-2); border: 1px solid var(--line); }

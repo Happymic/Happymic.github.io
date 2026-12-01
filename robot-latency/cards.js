@@ -253,7 +253,7 @@
       segs.push({ a: c.run_from_s, b: c.run_to_s, cls: "run", title: `call ${c.n}: arm runs the code ${f2(c.run_s)} s` });
     });
     agentBox.appendChild(bar(a.episode_s, segs, tickList(a.episode_s, 10)));
-    agentBox.appendChild(h("p", { class: "small cv-key" }, `<span class="cv-sw wait"></span> waiting for the model &nbsp; <span class="cv-sw run"></span> arm runs the code it got`));
+    agentBox.appendChild(h("p", { class: "small cv-key" }, `<span class="cv-sw wait"></span> waiting for the model &nbsp; <span class="cv-sw run"></span> arm runs the code it got &nbsp; <span class="cv-sw gap"></span> taking camera images and building the next request`));
     a.calls.forEach((c) => {
       const el = h("details", c.n === 2 ? { class: "cv-call", open: "" } : { class: "cv-call" });
       const badge = c.deadline_s == null ? "" : ` <span class="badge ${c.late ? "fail" : "ok"}">${c.late ? "late" : "in time"}</span>`;
@@ -278,8 +278,14 @@
   if (actBox && C) {
     const a = C.action;
     actBox.appendChild(h("p", { class: "cv-sum" }, `<b>π0.5</b> on the ${a.chip}. Room: ${a.room}. ${a.n_calls} calls, done in <b>${f1(a.episode_s)} s</b>. Each answer takes ${f2(a.took_min_s)} to ${f2(a.took_max_s)} s; a new call starts every ${f2(a.gap_p50_s)} s.`));
-    actBox.appendChild(bar(a.episode_s, a.calls.map((c) => ({ a: c.sent_s, b: c.sent_s + c.took_s, cls: "wait", title: `call ${c.n}: ${c.took_s} s` })), tickList(a.episode_s, 5)));
-    actBox.appendChild(h("p", { class: "small cv-key" }, `<span class="cv-sw wait"></span> waiting for the model: ${a.n_calls} short waits. This bar is ${f1(a.episode_s)} s long; the agent's bar above is ${f1(C.agent.episode_s)} s long.`));
+    const asegs = [];
+    a.calls.forEach((c, i) => {
+      const got = c.sent_s + c.took_s, next = i + 1 < a.calls.length ? a.calls[i + 1].sent_s : a.episode_s;
+      asegs.push({ a: c.sent_s, b: got, cls: "wait", title: `call ${c.n}: waiting for the model ${c.took_s} s` });
+      asegs.push({ a: got, b: Math.min(next, got + 0.25), cls: "run", title: `call ${c.n}: arm runs 5 actions (0.25 s)` });
+    });
+    actBox.appendChild(bar(a.episode_s, asegs, tickList(a.episode_s, 5)));
+    actBox.appendChild(h("p", { class: "small cv-key" }, `<span class="cv-sw wait"></span> waiting for the model (${a.n_calls} short waits) &nbsp; <span class="cv-sw run"></span> arm runs the 5 actions it got (0.25 s) &nbsp; <span class="cv-sw gap"></span> taking new camera images. This bar is ${f1(a.episode_s)} s long; the agent's bar above is ${f1(C.agent.episode_s)} s long.`));
     const c = a.calls[0], c2 = a.calls[1];
     const el = h("details", { class: "cv-call", open: "" });
     el.innerHTML = `<summary><b>Call 1</b> &nbsp; sent at ${f2(c.sent_s)} s → answer at ${f2(c.sent_s + c.took_s)} s (${f2(c.took_s)} s later) → arm ran 5 actions (0.25 s)</summary>
