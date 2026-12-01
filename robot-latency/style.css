@@ -188,3 +188,7 @@ table.t td:first-child { white-space: nowrap; }
 table.t td.num { white-space: nowrap; }
 table.t tr.total td { border-top: 1.5px solid var(--line); font-weight: 600; }
 table.t tr.total td .small { font-weight: 400; }
+
+.tbar { display: flex; width: 160px; height: 10px; border: 1px solid var(--line); }
+.tbar .m { background: #555; }
+.tbar .x { background: #c8c8c8; }
