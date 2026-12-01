@@ -345,9 +345,10 @@
   </div>
   <p class="small">Each video prints the clock, the robot's state (waiting for the model or running) and the number of calls so far.</p>
 
-  <h3>All four rooms at once, served by one TPU</h3>
+  <h3>All four rooms at once, served by one TPU: what each robot sends, gets and does</h3>
   <video id="v-2x2" controls muted playsinline preload="metadata" poster="media/fourrooms/tpu_v2_2x2_poster.jpg" style="width:100%;max-width:980px;display:block;border:1px solid var(--line)" src="media/fourrooms/tpu_v2_2x2.mp4"></video>
   <div class="vbar" style="margin-top:6px">Speed <div class="seg speed" data-for="#v-2x2"><button data-rate="1" aria-pressed="false">1×</button><button data-rate="5" aria-pressed="true">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
+  <div class="live" id="live-2x2"></div>
   <p class="small">Run of 1 Dec 2026, 04:08 UTC. One Qwen3.5-9B on a Cloud TPU v6e-1 answers all four robots. The factory robot finishes in 41 s; the other three do not finish.</p>
 
   <h3>Every run, successes and failures</h3>
@@ -484,5 +485,7 @@
 <script src="charts.js"></script>
 <script src="calls.js"></script>
 <script src="cards.js"></script>
+<script src="live.js"></script>
+<script src="live_view.js"></script>
 </body>
 </html>
