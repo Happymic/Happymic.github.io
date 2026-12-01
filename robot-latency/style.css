@@ -192,3 +192,21 @@ table.t tr.total td .small { font-weight: 400; }
 .tbar { display: flex; width: 160px; height: 10px; border: 1px solid var(--line); }
 .tbar .m { background: #555; }
 .tbar .x { background: #c8c8c8; }
+
+/* several sections in one tab */
+section.tab.active ~ section.tab.active { margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--line); }
+/* video cards with a speed choice */
+.vgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 12px 0 10px; }
+@media (max-width: 980px) { .vgrid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .vgrid { grid-template-columns: 1fr; } }
+.vcard { border: 1px solid var(--line); border-radius: 6px; background: var(--surface-0); padding: 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.vcard video { width: 100%; display: block; background: #000; aspect-ratio: 4 / 3; }
+.vcard .vt { font-weight: 600; font-size: 0.95rem; }
+.vcard .vd { font-size: 0.86rem; color: var(--text-secondary); line-height: 1.4; }
+.vbar { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-secondary); }
+.playbar .seg button { border: 0; border-right: 1px solid var(--line); border-radius: 0; padding: 4px 10px; background: var(--surface-1); color: var(--text-secondary); }
+.playbar .seg button:last-child { border-right: 0; }
+.playbar .seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface-0); }
+details.more { margin: 22px 0 10px; border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; }
+details.more > summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details.more[open] > summary { margin-bottom: 8px; }

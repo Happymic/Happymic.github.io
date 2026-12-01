@@ -12,19 +12,14 @@
   <div class="wrap">
     <div class="title">
       <h1>Robot policies under model latency</h1>
-      <span class="meta" id="updated">Results as of 30 Nov 2026</span>
+      <span class="meta" id="updated">Results as of 1 Dec 2026</span>
     </div>
-    <p class="sub">Reproductions and measurements: π0.5 on LIBERO and MuJoCo, Jetson Thor, GPUs and TPU v6e, and robots driven by a reasoning model.</p>
+    <p class="sub">Four simulated robot rooms served by one model, and the measurements behind them: π0.5 under delay on LIBERO and MuJoCo, Jetson Thor, GPUs and TPU v6e.</p>
     <nav class="tabs" role="tablist">
-      <button data-tab="overview" role="tab">Overview</button>
-      <button data-tab="latency" role="tab">Latency → success</button>
-      <button data-tab="replays" role="tab">MuJoCo replays</button>
-      <button data-tab="thor" role="tab">Edge: Jetson Thor</button>
-      <button data-tab="gpu" role="tab">GPU</button>
-      <button data-tab="tpu" role="tab">TPU</button>
-      <button data-tab="agentic" role="tab">Agentic robots</button>
-      <button data-tab="rooms" role="tab">Four rooms + TPU</button>
-      <button data-tab="methods" role="tab">Methods &amp; data</button>
+      <button data-tab="rooms" role="tab">Four rooms</button>
+      <button data-tab="delay" role="tab">Delay and success</button>
+      <button data-tab="chips" role="tab">TPU and GPU</button>
+      <button data-tab="more" role="tab">Reproductions and methods</button>
       <button class="theme" id="theme" type="button" title="Switch light / dark">◐ theme</button>
     </nav>
   </div>
@@ -81,7 +76,7 @@
       </g>
       <text x="870" y="186" text-anchor="middle" font-size="12" fill="var(--text-secondary)">e.g. d = 150 ms → 3 steps</text>
       <text x="870" y="205" text-anchor="middle" font-size="12" fill="var(--text-secondary)">the plate moves 1.5 cm meanwhile</text>
-      <text x="20" y="268" font-size="12.5" fill="var(--text-secondary)">In VLALagBench the delay is injected, so success depends only on d. Real hardware sets d: the Latency tab places each device by its measured time.</text>
+      <text x="20" y="268" font-size="12.5" fill="var(--text-secondary)">In VLALagBench the delay is injected, so success depends only on d. Real hardware sets d: the chart below places each device by its measured time.</text>
     </svg>
   </div>
 
@@ -107,7 +102,7 @@
         <td class="muted">–</td></tr>
       <tr><td><b>TPU v6e</b><br><span class="small">one chip, cloud</span></td>
         <td><a href="#tpu" data-goto="tpu">π0.5 32.5 ms (Policy.infer), 22.7 ms model call; per stage vs B200</a><br><span class="badge measured">measured</span></td>
-        <td><span class="badge pending">not run yet</span><br><span class="small">no TPU in a closed loop; network round trip not measured</span></td>
+        <td><a href="#rooms" data-goto="rooms">Agent in a closed loop: four rooms served by one TPU</a><br><span class="badge measured">measured</span><br><span class="small">π0.5 from a TPU in a closed loop: not run yet</span></td>
         <td><a href="#tpu" data-goto="tpu">π0.5 + V-JEPA 2 + OpenWAM on one chip: p99 18.9 ms with a timetable</a><br><span class="badge measured">measured</span> (real models)</td>
         <td><a href="#tpu" data-goto="tpu">Qwen MoE planner 7.8 ms/token (1 robot)</a><br><span class="badge measured">measured</span></td></tr>
     </tbody>
@@ -117,7 +112,7 @@
 
   <h3>Not done yet</h3>
   <ul class="tight">
-    <li>A TPU in the closed loop, and the network round trip to a cloud TPU region. All task-success numbers so far come from simulation with injected delay, or from Jetson Thor.</li>
+    <li>π0.5 served from a TPU in a closed loop. The agent has run in a closed loop against a TPU (Four rooms tab); the π0.5 success numbers come from simulation with injected delay, or from Jetson Thor.</li>
     <li>The 250 ms point on Thor (where stock openpi JAX lands); asynchronous (act-while-waiting) modes; batched FlashRT.</li>
     <li>Same-code GPU runs of the three-model sharing test, OpenWAM and V-JEPA 2; anything on TPU7x (Ironwood) or on more than one chip.</li>
   </ul>
@@ -138,7 +133,7 @@
     </div>
   </div>
   <div class="readout" id="curve-readout"></div>
-  <p class="small">Bars are 95% Wilson intervals. Task: LIBERO-Spatial task 9, "pick up the black bowl on the wooden cabinet and place it on the plate", plate at 0.1 m/s, synchronous hold-pose waiting. Paper values are the published H100 runs. Device times have different timing scopes; hover a device in the GPU tab for each scope. Network time to a cloud server is not included.</p>
+  <p class="small">Bars are 95% Wilson intervals. Task: LIBERO-Spatial task 9, "pick up the black bowl on the wooden cabinet and place it on the plate", plate at 0.1 m/s, synchronous hold-pose waiting. Paper values are the published H100 runs. Device times have different timing scopes; hover a device under "TPU and GPU" for each scope. Network time to a cloud server is not included.</p>
 
   <h3>FlashRT FP16, FP8 and NVFP4 against openpi JAX on Thor, same 200 episodes per point</h3>
   <p class="small">Every run starts each episode from the same scene with the same request noise, so outcomes pair by episode. Successes out of 200. <b>Bold</b> marks each precision's own operating point: its batch-1 p50 rounded up to a 50 ms control step.</p>
@@ -180,7 +175,7 @@
   </div>
 
   <h3>SO-101 arm grasping a moving cube (MuJoCo only, scripted controller)</h3>
-  <p>A MuJoCo SO-101 arm grasps a 2.5 cm cube riding a plate. Only the policy is delayed; the low-level joint control is not. "Stream" acts on an observation that is <i>d</i> old every tick. "Sync" sends one request and waits. "Stream + predict" moves the target by the measured cube speed × <i>d</i>. The grasp fails once the cube moves about 1 cm during the delay, and prediction pushes that edge out. Replays are in the MuJoCo tab.</p>
+  <p>A MuJoCo SO-101 arm grasps a 2.5 cm cube riding a plate. Only the policy is delayed; the low-level joint control is not. "Stream" acts on an observation that is <i>d</i> old every tick. "Sync" sends one request and waits. "Stream + predict" moves the target by the measured cube speed × <i>d</i>. The grasp fails once the cube moves about 1 cm during the delay, and prediction pushes that edge out. Replays are further down this page.</p>
   <div class="controls"><div class="ctl">Mode <div class="seg" id="so101-mode"><button data-v="stream">Stream</button><button data-v="sync">Sync</button><button data-v="stream+predict">Stream + predict</button></div></div></div>
   <div class="chart" id="so101-heat"></div>
 
@@ -199,7 +194,7 @@
     <div class="ctl">Engine <div class="seg" id="rp-engine"><button data-v="jax">openpi JAX</button><button data-v="fp16">FlashRT FP16</button><button data-v="fp8">FlashRT FP8</button><button data-v="nvfp4">FlashRT NVFP4</button></div></div>
     <div class="ctl">Delay <div class="seg" id="rp-delay"><button data-v="0">0 ms</button><button data-v="50">50</button><button data-v="100">100</button><button data-v="150">150</button><button data-v="200">200</button></div></div>
     <div class="ctl"><label><input type="checkbox" id="rp-compare"> show the no-delay run beside it</label></div>
-    <div class="ctl">Speed <div class="seg" id="rp-speed"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="4">4×</button></div></div>
+    <div class="ctl">Speed <div class="seg" id="rp-speed"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="5">5×</button><button data-v="10">10×</button></div></div>
   </div>
   <div class="playbar"><button id="rp-play" type="button">Play / pause</button><button id="rp-restart" type="button">Restart</button><span>Real time is 20 steps per second.</span></div>
   <div class="players" id="players"></div>
@@ -211,7 +206,7 @@
 
   <h3>SO-101 grasp of a moving cube (10 cm/s), re-simulated</h3>
   <p>These four episodes were re-simulated from their seeds, and each one reproduces the logged outcome exactly (success, lift height and final cube position). At 150 ms the cube moves 1.5 cm during the delay and the gripper closes on empty space. Predicting the cube's position fixes the grasp.</p>
-  <div class="playbar"><button id="so101-playall" type="button">Play all from start</button></div>
+  <div class="playbar"><button id="so101-playall" type="button">Play all from start</button><span>Speed</span><div class="seg speed" data-for="#so101-players video"><button data-rate="1" aria-pressed="true">1×</button><button data-rate="5" aria-pressed="false">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
   <div class="players four" id="so101-players"></div>
 </section>
 
@@ -235,7 +230,7 @@
     <li>The FP16 median (71.45 ms) is within 1.9% of the 72.8 ms Thor figure the VLALagBench paper quotes from VLA-HWBench.</li>
   </ul>
   <h3>Closed loop on Thor</h3>
-  <p>openpi JAX: all five delays, 1,000 episodes, matching the paper. FlashRT FP16, FP8 and NVFP4: all five delays each, 1,000 episodes each, paired by episode with openpi JAX (tables in the Latency tab). Pooled: FP16 443, FP8 459, NVFP4 423, against 471 for openpi JAX. The last column of the table above is each engine's own operating point in closed loop; FP8 is the best of the three. The 250 ms point, where openpi JAX's 223.7 ms lands, was not run on Thor.</p>
+  <p>openpi JAX: all five delays, 1,000 episodes, matching the paper. FlashRT FP16, FP8 and NVFP4: all five delays each, 1,000 episodes each, paired by episode with openpi JAX (tables above). Pooled: FP16 443, FP8 459, NVFP4 423, against 471 for openpi JAX. The last column of the table above is each engine's own operating point in closed loop; FP8 is the best of the three. The 250 ms point, where openpi JAX's 223.7 ms lands, was not run on Thor.</p>
 </section>
 
 <!-- ===================================================== GPU -->
@@ -319,12 +314,78 @@
 
 <!-- ===================================================== FOUR ROOMS -->
 <section id="rooms" class="tab">
-  <h2>Four robot rooms sharing one model on a Cloud TPU</h2>
-  <p class="lede">Four MuJoCo rooms run at the same time on the Jetson Thor, each in its own process with its own physics, cameras, robot, task and success check. Each robot runs an AMP1-style loop: it sends camera images, robot state and the last result to one shared Qwen3.5-9B on a Cloud TPU v6e-1 (vllm-mot on TorchTPU), the model writes Python, and the robot runs that code in real-time physics. The world never pauses while the model thinks. Objects are found from camera pixels and depth, not from simulator state. Result so far: the loop, the serving path and the logging work; the tasks did not: 0 of 4 in every run.</p>
-  <video controls muted playsinline preload="metadata" poster="media/fourrooms/tpu_2x2_poster.png" style="width:100%;max-width:980px;display:block;border:1px solid var(--line)" src="media/fourrooms/tpu_2x2.mp4"></video>
-  <p class="small">TPU run, thinking off, 2026-11-30 23:50–00:06 UTC. The four tiles are aligned on wall-clock time; each tile shows the time, the robot's state (waiting for the model or running code), the turn and the real-time factor. Rooms reuse existing assets: LIBERO-10 kitchen scene 4 (Panda), the SO-101 conveyor scene built by Antigravity, robosuite PickPlace (UR5e) and NutAssembly (Panda).</p>
+  <h2>Four robot rooms in real-time physics, driven by a shared model</h2>
+  <p class="lede">Four MuJoCo rooms run at the same time on a Jetson Thor. Each has its own physics, cameras, robot, task and success check. A robot is driven in one of two ways. An <b>agent</b>: a Qwen model looks at the camera images and writes Python that calls four robot functions (pick, place, push, home). An <b>action model</b>: π0.5 outputs the arm actions directly. The world does not stop while a model thinks, except in the runs marked "paused". Objects are found from camera pixels and depth, not from simulator state.</p>
 
-  <h3>Where each robot's time went (TPU run above)</h3>
+  <h3>Runs that succeeded</h3>
+  <div class="vgrid">
+    <div class="vcard">
+      <div class="vt">π0.5 action model · kitchen <span class="badge ok">success, 24 s</span></div>
+      <video id="v-pi05_kitchen_rt" controls muted playsinline preload="metadata" poster="media/fourrooms/pi05_kitchen_rt_poster.jpg" src="media/fourrooms/pi05_kitchen_rt.mp4"></video>
+      <div class="vbar">Speed <div class="seg speed" data-for="#v-pi05_kitchen_rt"><button data-rate="1" aria-pressed="true">1×</button><button data-rate="5" aria-pressed="false">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
+      <div class="vd">Bowl into the bottom drawer, then close it. π0.5 outputs the arm actions directly, one call every 0.2 s. Real time. 3 of 3 runs succeed (24, 43, 41 s).</div>
+    </div>
+    <div class="vcard">
+      <div class="vt">Agent on the Cloud TPU · factory <span class="badge ok">success, 41 s</span></div>
+      <video id="v-tpu_factory_rt" controls muted playsinline preload="metadata" poster="media/fourrooms/tpu_factory_rt_poster.jpg" src="media/fourrooms/tpu_factory_rt.mp4"></video>
+      <div class="vbar">Speed <div class="seg speed" data-for="#v-tpu_factory_rt"><button data-rate="1" aria-pressed="true">1×</button><button data-rate="5" aria-pressed="false">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
+      <div class="vd">Qwen3.5-9B on one TPU v6e-1 writes the robot code. Three red cubes off the moving belt (0.03 m/s) into the red bin in 4 model calls. Real time. 1 of 3 runs succeed.</div>
+    </div>
+    <div class="vcard">
+      <div class="vt">Agent on the Thor · factory <span class="badge ok">success, 139 s</span></div>
+      <video id="v-thor_factory_rt" controls muted playsinline preload="metadata" poster="media/fourrooms/thor_factory_rt_poster.jpg" src="media/fourrooms/thor_factory_rt.mp4"></video>
+      <div class="vbar">Speed <div class="seg speed" data-for="#v-thor_factory_rt"><button data-rate="1" aria-pressed="false">1×</button><button data-rate="5" aria-pressed="true">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
+      <div class="vd">Qwen3.6-35B on the Jetson Thor writes the code: 3 model calls, and 123 of the 139 s are spent waiting for the model. Real time. 4 of 5 runs succeed.</div>
+    </div>
+    <div class="vcard">
+      <div class="vt">Agent · kitchen, world paused <span class="badge ok">success, 2 calls</span></div>
+      <video id="v-thor_kitchen_paused" controls muted playsinline preload="metadata" poster="media/fourrooms/thor_kitchen_paused_poster.jpg" src="media/fourrooms/thor_kitchen_paused.mp4"></video>
+      <div class="vbar">Speed <div class="seg speed" data-for="#v-thor_kitchen_paused"><button data-rate="1" aria-pressed="false">1×</button><button data-rate="5" aria-pressed="true">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
+      <div class="vd">Same agent, but the simulation stops while the model thinks. 2 model calls. 1 of 5 paused runs succeed; 0 of 5 in real time.</div>
+    </div>
+    <div class="vcard">
+      <div class="vt">Agent · workbench, world paused <span class="badge ok">success, 11 calls</span></div>
+      <video id="v-thor_workbench_paused" controls muted playsinline preload="metadata" poster="media/fourrooms/thor_workbench_paused_poster.jpg" src="media/fourrooms/thor_workbench_paused.mp4"></video>
+      <div class="vbar">Speed <div class="seg speed" data-for="#v-thor_workbench_paused"><button data-rate="1" aria-pressed="false">1×</button><button data-rate="5" aria-pressed="false">5×</button><button data-rate="10" aria-pressed="true">10×</button></div></div>
+      <div class="vd">Four objects into their bins, 11 model calls, simulation stopped while the model thinks. 2 of 5 paused runs succeed; 0 of 5 in real time.</div>
+    </div>
+    <div class="vcard">
+      <div class="vt">Hand-written script · assembly <span class="badge ok">both nuts on pegs</span></div>
+      <video id="v-script_assembly" controls muted playsinline preload="metadata" poster="media/fourrooms/script_assembly_poster.jpg" src="media/fourrooms/script_assembly.mp4"></video>
+      <div class="vbar">Speed <div class="seg speed" data-for="#v-script_assembly"><button data-rate="1" aria-pressed="true">1×</button><button data-rate="5" aria-pressed="false">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
+      <div class="vd">No model here: a script we wrote by hand with the same four robot calls, given the true object positions. It shows the task can be done with these calls. No model has done this room yet (0 of 12).</div>
+    </div>
+  </div>
+  <p class="small">Each video shows the wall-clock time, the simulated time, the robot's state (waiting for the model or running), the number of model calls so far and the real-time factor. Use the speed buttons to watch at 5× or 10×.</p>
+
+  <h3>All four rooms at once, served by one TPU</h3>
+  <video id="v-2x2" controls muted playsinline preload="metadata" poster="media/fourrooms/tpu_v2_2x2_poster.jpg" style="width:100%;max-width:980px;display:block;border:1px solid var(--line)" src="media/fourrooms/tpu_v2_2x2.mp4"></video>
+  <div class="vbar" style="margin-top:6px">Speed <div class="seg speed" data-for="#v-2x2"><button data-rate="1" aria-pressed="false">1×</button><button data-rate="5" aria-pressed="true">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
+  <p class="small">Run of 1 Dec 2026, 04:08 UTC. One Qwen3.5-9B on a Cloud TPU v6e-1 (vllm-mot on TorchTPU) answers all four robots. The factory robot finishes in 41 s; the other three do not finish. Rooms reuse existing assets: LIBERO-10 kitchen scene 4 (Panda), an SO-101 conveyor scene, robosuite PickPlace (UR5e) and NutAssembly (Panda).</p>
+
+  <h3>Every run, successes and failures</h3>
+  <div class="tablewrap" style="max-width:980px">
+    <table class="t"><thead><tr><th>Room</th><th>Task</th><th class="num">Agent, Qwen3.6-35B on the Thor, real time</th><th class="num">Same agent, world paused</th><th class="num">Agent, Qwen3.5-9B on the TPU, real time</th><th class="num">π0.5 action model, real time</th><th class="num">Hand-written script, no model</th></tr></thead>
+    <tbody>
+      <tr><td>Kitchen</td><td>bowl into the bottom drawer, close it</td><td class="num">0 of 5</td><td class="num">1 of 5</td><td class="num">0 of 2</td><td class="num"><b>3 of 3</b></td><td class="num">3 of 3</td></tr>
+      <tr><td>Factory</td><td>3 red cubes off a moving belt into the red bin</td><td class="num"><b>4 of 5</b></td><td class="num">4 of 5</td><td class="num">1 of 3</td><td class="num muted">not trained for it</td><td class="num">2 of 3</td></tr>
+      <tr><td>Workbench</td><td>4 objects into their bins</td><td class="num">0 of 5</td><td class="num">2 of 5</td><td class="num">0 of 3</td><td class="num muted">not trained for it</td><td class="num">3 of 3</td></tr>
+      <tr><td>Assembly</td><td>square nut and round nut onto their pegs</td><td class="num">0 of 5</td><td class="num">0 of 5</td><td class="num">0 of 2</td><td class="num muted">not trained for it</td><td class="num">2 of 3</td></tr>
+    </tbody></table>
+  </div>
+  <p class="small">Belt speed 0.03 m/s. Limits per run: 20 model calls or 900 s. The released π0.5 checkpoint is the LIBERO one, so it is run only in the kitchen (a LIBERO scene), on the Thor's GPU. One TPU run has no valid kitchen and assembly result, so those have 2 runs. The hand-written scripts use the simulator's object positions, except in the factory, where they use the camera. Every count comes from the run's own log.</p>
+
+  <h3>What the runs show</h3>
+  <ul>
+    <li><b>The agent succeeds where a few calls are enough.</b> The factory needs 3 to 6 calls and succeeds in 4 of 5 runs. The kitchen and the workbench need more calls and more precise grasps, and fail in real time.</li>
+    <li><b>The agent answers too late for a moving object.</b> On the belt, each call has a deadline taken from the camera: the time until the next red cube leaves the arm's reach, about 5.5 s. The agent on the Thor answered late in 18 of 18 such calls (answers took 18 to 56 s, median 39 s). The agent on the TPU answered late in 14 of 37 (median answer 4 s, slowest 18 s).</li>
+    <li><b>The action model is fast, but only on what it was trained for.</b> π0.5 needs 0.2 s per call and finishes the kitchen in 24 to 43 s, 3 of 3. It has no checkpoint for the other three rooms.</li>
+    <li><b>Stopping the world while the model thinks helps a little.</b> Kitchen 0 → 1 of 5, workbench 0 → 2 of 5. Five runs per room are too few to call this a difference in success; the clear effect is fewer late answers.</li>
+  </ul>
+
+  <details class="more">
+    <summary>Detail from the first TPU run (30 Nov, older robot calls, 0 of 4 rooms)</summary>
+<h3>Where each robot's time went (first TPU run, 30 Nov)</h3>
   <div class="tablewrap">
     <table class="t"><thead><tr><th>Room</th><th>Task</th><th>Success</th><th class="num">Turns</th><th class="num">Episode s</th><th class="num">Waiting for model s</th><th class="num">Running robot code s</th><th>Share <span class="small">(dark: model, light: robot code)</span></th></tr></thead>
     <tbody>
@@ -391,7 +452,8 @@
     <li>The router does not report cached tokens or the queue / prefill split, so prefix-cache reuse on the TPU is not measured yet.</li>
     <li>Qwen3.8-Flash-Next cannot serve these robots on TorchTPU 0.33.0 yet: the vision tower is dropped, its sparse attention is not implemented (context capped at 2,048 tokens), and one layer type is unsupported.</li>
   </ul>
-  <p class="small">Next: a baseline that gives the model the true object positions (labelled as such) to separate perception errors from planning errors, a rerun with the robot-side fixes, and more episodes per room.</p>
+    </details>
+  <p class="small">Next: serve π0.5 for the kitchen from the same TPU as the agent, pass the camera deadline to the scheduler, and run more seeds per room.</p>
 </section>
 
 <!-- ===================================================== METHODS -->

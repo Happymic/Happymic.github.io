@@ -43,25 +43,53 @@
   // ---------- tabs ----------
   const rendered = {};
   const renderers = {};
+  // Four tabs; each shows one or more sections. Old links (#gpu, #thor, ...) open the
+  // tab that holds that section and scroll to it.
+  const GROUPS = { rooms: ["rooms"], delay: ["overview", "latency", "replays", "thor"], chips: ["tpu", "gpu"], more: ["agentic", "methods"] };
+  const HOME = "rooms";
+  function groupOf(id) { for (const g in GROUPS) if (g === id || GROUPS[g].includes(id)) return g; return null; }
   function showTab(id) {
-    if (!$("#" + id)) id = "overview";
-    $$("nav.tabs button[data-tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === id ? "true" : "false"));
-    $$("section.tab").forEach((s) => s.classList.toggle("active", s.id === id));
-    if (renderers[id] && !rendered[id]) { renderers[id](); rendered[id] = true; }
+    let g = groupOf(id);
+    if (!g) { g = HOME; id = HOME; }
+    const ids = GROUPS[g];
+    $$("nav.tabs button[data-tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === g ? "true" : "false"));
+    $$("section.tab").forEach((s) => s.classList.toggle("active", ids.includes(s.id)));
+    ids.forEach((k) => { if (renderers[k] && !rendered[k]) { renderers[k](); rendered[k] = true; } });
     $$("video").forEach((v) => { if (!v.closest("section.tab.active")) v.pause(); });
+    if (id !== g && id !== ids[0] && $("#" + id)) $("#" + id).scrollIntoView();
+    else window.scrollTo(0, 0);
   }
   function rerenderAll() {
     for (const k in rendered) rendered[k] = false;
-    showTab((location.hash || "#overview").slice(1));
+    showTab((location.hash || "#" + HOME).slice(1));
   }
   $$("nav.tabs button[data-tab]").forEach((b) =>
-    b.addEventListener("click", () => { history.replaceState(null, "", "#" + b.dataset.tab); showTab(b.dataset.tab); window.scrollTo(0, 0); })
+    b.addEventListener("click", () => { history.replaceState(null, "", "#" + b.dataset.tab); showTab(b.dataset.tab); })
   );
   window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-goto]");
-    if (a) { e.preventDefault(); history.replaceState(null, "", "#" + a.dataset.goto); showTab(a.dataset.goto); window.scrollTo(0, 0); }
+    if (a) { e.preventDefault(); history.replaceState(null, "", "#" + a.dataset.goto); showTab(a.dataset.goto); }
   });
+  // ---------- video speed ----------
+  // <div class="seg speed" data-for="CSS selector of the videos"> with <button data-rate>.
+  function setRate(seg, rate) {
+    $$("button[data-rate]", seg).forEach((x) => x.setAttribute("aria-pressed", String(Number(x.dataset.rate) === rate)));
+    $$(seg.dataset.for).forEach((v) => { v.defaultPlaybackRate = rate; v.playbackRate = rate; });
+  }
+  function segRate(seg) { const b = $("button[aria-pressed='true']", seg); return b ? Number(b.dataset.rate) : 1; }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".seg.speed button[data-rate]");
+    if (b) setRate(b.closest(".seg.speed"), Number(b.dataset.rate));
+  });
+  // a video keeps the chosen speed when it loads, or when it is created after the buttons
+  document.addEventListener("loadedmetadata", (e) => {
+    const v = e.target;
+    if (!(v instanceof HTMLVideoElement)) return;
+    $$(".seg.speed").forEach((seg) => { if (v.matches(seg.dataset.for)) { const r = segRate(seg); v.defaultPlaybackRate = r; v.playbackRate = r; } });
+  }, true);
+  $$(".seg.speed").forEach((seg) => setRate(seg, segRate(seg)));
+
   const themeBtn = $("#theme");
   if (themeBtn) themeBtn.addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme");
@@ -464,6 +492,6 @@
   renderers.agentic = () => { if (renderers.agenticExtra) renderers.agenticExtra(); };
 
   window.SITE = { D, svgEl, h, $, $$, cssv, fmt, scale, tipFor, renderers, FAM_COLOR };
-  document.addEventListener("DOMContentLoaded", () => showTab((location.hash || "#overview").slice(1)));
-  if (document.readyState !== "loading") showTab((location.hash || "#overview").slice(1));
+  document.addEventListener("DOMContentLoaded", () => showTab((location.hash || "#" + HOME).slice(1)));
+  if (document.readyState !== "loading") showTab((location.hash || "#" + HOME).slice(1));
 })();
