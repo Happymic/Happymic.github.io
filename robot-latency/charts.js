@@ -56,8 +56,7 @@
     $("#tile-thor").textContent = `${fmt(tj.ms)} ms → ${fmt(f8.ms)} ms`;
     $("#tile-thor-d").textContent = `π0.5 per call on Jetson Thor: stock openpi JAX vs FlashRT FP8 (${tj.steps} vs ${f8.steps} control steps of waiting)`;
     $("#tile-tpu").textContent = `${fmt(v6.ms)} ms`;
-    const b2 = D.devices.find((d) => d.id === "b200");
-    $("#tile-tpu-d").textContent = `π0.5 Policy.infer on one TPU v6e chip (B200, same code: ${fmt(b2.ms)} ms)`;
+    $("#tile-tpu-d").textContent = "π0.5 Policy.infer on one TPU v6e chip";
     const co = D.colocate;
     $("#tile-co").textContent = `${fmt(co[1].pi05[1])} vs ${fmt(co[3].pi05[1])} ms`;
     $("#tile-co-d").textContent = "π0.5 p99 on a v6e shared with two other real models: fixed timetable vs uncoordinated";
@@ -161,10 +160,10 @@
   // ======================================================================
   renderers.tpuExtra = function () {
     // stages
-    const series = [{ key: "v6e", label: "TPU v6e (JAX 0.5.3)", color: "--fam-tpu" }, { key: "b200", label: "B200 (JAX 0.5.3)", color: "--fam-gpu" }, { key: "b200_new", label: "B200 (JAX 0.10.2, best correct setting)", color: "--s-orange" }];
-    const rows = D.tpu_vs_b200.stages.map((s) => ({ label: s.label, values: series.map((q) => ({ key: q.key, v: s[q.key] ? s[q.key][0] : null, note: s[q.key] ? `median ${fmt(s[q.key][0], 2)} ms · p99 ${fmt(s[q.key][1], 2)} ms · n = ${D.tpu_vs_b200.n}` : "" })) }));
+    const series = [{ key: "v6e", label: "TPU v6e (JAX 0.5.3)", color: "--fam-tpu" }];
+    const rows = D.tpu_stages.stages.map((s) => ({ label: s.label, values: series.map((q) => ({ key: q.key, v: s[q.key] ? s[q.key][0] : null, note: s[q.key] ? `median ${fmt(s[q.key][0], 2)} ms · p99 ${fmt(s[q.key][1], 2)} ms · n = ${D.tpu_stages.n}` : "" })) }));
     legend($("#stage-legend"), series);
-    hbars($("#stage-chart"), rows, series, { xmin: 0, xmax: 50, ticks: [0, 10, 20, 30, 40, 50], tickFmt: (v) => v + " ms", valFmt: (v) => fmt(v, 2) + " ms", valueLabels: true, xlabel: "π0.5 batch 1, same openpi JAX code and checkpoint, median of 200 calls", left: 250 });
+    hbars($("#stage-chart"), rows, series, { xmin: 0, xmax: 40, ticks: [0, 10, 20, 30, 40], tickFmt: (v) => v + " ms", valFmt: (v) => fmt(v, 2) + " ms", valueLabels: true, xlabel: "π0.5 batch 1, openpi JAX, median of 200 calls", left: 250 });
 
     // colocate: median, p99 and max as dots on one line per mode (log scale, so no bars)
     const cs = [{ key: 0, label: "Median", color: "--s-blue" }, { key: 1, label: "p99", color: "--s-purple" }, { key: 2, label: "Max", color: "--s-red" }];

@@ -198,11 +198,11 @@
   <h2>TPU v6e: real robot models on one chip</h2>
   <p class="lede">All runs on a single v6e-1 chip in europe-west4-a with released weights. The numbers exclude the network round trip from robot to cloud, which has not been measured.</p>
 
-  <h3>π0.5, same openpi JAX code on TPU v6e and B200</h3>
+  <h3>π0.5 on TPU v6e, stage by stage</h3>
   <div class="xcard" data-exp="x-tpucall"></div>
   <div class="legend" id="stage-legend"></div>
   <div class="chart" id="stage-chart"></div>
-  <p class="small">The v6e is faster overall: 22.65 ms vs 33.98 ms for a whole call with the same JAX version, and 28.11 ms with the B200's best correct newer setting. It is 2× faster in the action expert. The B200 is faster in the prefix. The B200 host was shared, so compare medians, not p99. With newer JAX the B200 gives wrong bf16 actions unless XLA's Triton GEMM fusion is turned off.</p>
+  <p class="small">A whole call takes 22.65 ms on the v6e: 3.86 ms in the image encoder, 9.94 ms in the prefix and 9.64 ms in the action expert. Policy.infer, which adds the host's work before and after the model, takes 32.49 ms.</p>
 
   <h3>Three real models sharing one v6e: π0.5, V-JEPA 2-AC planner, OpenWAM</h3>
   <div class="xcard" data-exp="x-three"></div>
@@ -240,12 +240,11 @@
   <h3>Sharing one GPU: world-model block next to a planner decode</h3>
   <div class="xcard" data-exp="x-gpushare"></div>
   <details class="more"><summary>More about this experiment</summary>
-  <p>Tenant A is a world-model block (OpenWAM-shaped). Tenant B is one decode step of a Qwen-shaped MoE planner for 8 robots. Each bar is A's slowdown compared with running alone, over 100,000 requests per setup. Overlapping modes cost about 1.2–1.6×; time-slicing costs about 2×. The tenants use random weights at real shapes (the RTX 3070 run is scaled down; the B200 run uses full sizes), with one run per setup and clocks not locked.</p>
+  <p>Tenant A is a world-model block (OpenWAM-shaped). Tenant B is one decode step of a Qwen-shaped MoE planner for 8 robots. Each bar is A's slowdown compared with running alone, over 100,000 requests per setup. On an RTX 3070, overlapping modes cost about 1.3–1.6×; time-slicing costs about 1.9×. The tenants use random weights, scaled down to fit the RTX 3070, with one run per setup and clocks not locked.</p>
   </details>
-  <div class="controls"><div class="ctl">GPU <div class="seg" id="coloc-gpu"><button data-v="rtx3070">RTX 3070</button><button data-v="b200">B200</button></div></div></div>
   <div class="legend" id="coloc-legend"></div>
   <div class="chart" id="coloc-chart"></div>
-  <p class="small">The B200 sat in a busy shared 8-GPU server (host load average 13–324), so the slowdowns use the GPU clock. On the host clock, tails are much larger and mostly reflect host jitter.</p>
+  <p class="small">Slowdowns are measured on the GPU clock.</p>
 </section>
 
 <!-- ===================================================== TPU -->
@@ -486,9 +485,9 @@
       <tr><td>FlashRT closed loop: FP16, FP8, NVFP4</td><td>Jetson Thor</td><td>Same spec, single requests, paired by episode with the openpi JAX runs; FP8 and NVFP4 use one 64-frame calibration file. FP8 at 200 ms also rerun with seeds 8</td><td><span class="badge measured">measured</span></td><td class="mono">closed_loop/study/thor_flashrt_{fp16,fp8,nvfp4}_plate_synchronous_*/points/*/artifacts/*/episodes.jsonl</td></tr>
       <tr><td>π0.5 per-call latency on Thor</td><td>Jetson Thor, 120 W</td><td>openpi JAX: 500 timed calls, synthetic inputs. FlashRT: 1,000 timed calls after 200 warm-up, real LIBERO frames</td><td><span class="badge measured">measured</span></td><td class="mono">thor_pi05_jax.json, mine-{fp16,fp8,fp4}.json</td></tr>
       <tr><td>π0.5 per-call latency on other GPUs</td><td>H100, RTX 5090/4090/3090, A40, L4</td><td>VLALagBench repo's own latency tool and stack</td><td><span class="badge published">published</span></td><td class="mono">vla-lag-bench results/libero/20261014_pi05-inference-stacks</td></tr>
-      <tr><td>π0.5 on TPU v6e vs B200</td><td>v6e-1 (europe-west4-a); one B200 in a shared server</td><td>Same openpi commit and checkpoint, 200 timed calls per stage, block_until_ready</td><td><span class="badge measured">measured</span></td><td class="mono">real-pi05/runs/*/result.json</td></tr>
+      <tr><td>π0.5 on TPU v6e</td><td>v6e-1 (europe-west4-a)</td><td>openpi JAX, released checkpoint, 200 timed calls per stage, block_until_ready</td><td><span class="badge measured">measured</span></td><td class="mono">real-pi05/runs/*/result.json</td></tr>
       <tr><td>Three models on one v6e</td><td>v6e-1</td><td>π0.5 + V-JEPA 2-AC + OpenWAM in one process, 100 ms period, 1,000 π0.5 calls per mode</td><td><span class="badge measured">measured</span></td><td class="mono">colocate/runs/three-inproc-p100*/summary.json</td></tr>
-      <tr><td>GPU co-location tail</td><td>RTX 3070; B200</td><td>Synthetic tenants at real shapes, CUDA Graphs, 100,000 requests per setup</td><td><span class="badge measured">measured</span></td><td class="mono">gpu-tail*/summary.json</td></tr>
+      <tr><td>GPU co-location tail</td><td>RTX 3070</td><td>Synthetic tenants at real shapes, CUDA Graphs, 100,000 requests per setup</td><td><span class="badge measured">measured</span></td><td class="mono">gpu-tail*/summary.json</td></tr>
       <tr><td>Tail vs success</td><td>Kinetix (RTX 3070 for compute)</td><td>Authors' RTC checkpoints, 12,288 episodes per cell, synthetic delay distributions</td><td><span class="badge simulated">simulated</span></td><td class="mono">tail-vs-success/runs/kinetix/index.jsonl</td></tr>
       <tr><td>SO-101 moving-cube grasp</td><td>MuJoCo on a PC</td><td>Scripted 50 Hz controller, 50 episodes per cell, 6 speeds × 9 delays × 3 modes</td><td><span class="badge simulated">simulated</span></td><td class="mono">so101/episodes_all.jsonl</td></tr>
       <tr><td>Two-arm planner</td><td>MuJoCo, virtual clock; Thor/Orin real time</td><td>Stub planner with fixed delay, 50 episodes per point</td><td><span class="badge simulated">simulated</span></td><td class="mono">so101-agentic/results/sweep.jsonl</td></tr>
@@ -502,7 +501,7 @@
   <ul class="tight">
     <li>Injected delay is not the same as a real deployment, which also pays for the camera, the network and scheduling. Device times are compute only.</li>
     <li>Latency tools differ between rows (VLALagBench tool, FlashRT script, our openpi script). Each row's scope is shown on hover.</li>
-    <li>Thor ran with unlocked clocks and a desktop process on the GPU. The B200 shared its server with other users.</li>
+    <li>Thor ran with unlocked clocks and a desktop process on the GPU.</li>
     <li>Only released model weights are used; no training was reproduced.</li>
   </ul>
   </details>
