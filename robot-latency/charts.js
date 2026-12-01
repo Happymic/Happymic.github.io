@@ -129,7 +129,7 @@
     const box = $("#so101-players");
     box.innerHTML = "";
     D.so101_videos.forEach((v) => {
-      const title = v.delay === 0 ? "No delay" : `${v.delay} ms delay${v.predict ? ", predicts where the cube will be" : ""}`;
+      const title = v.delay === 0 ? "No delay" : `${v.delay} ms delay${v.predict ? ", controller aims ahead by measured cube speed × delay" : ""}`;
       const p = h("div", { class: "player" }, `<div class="head"><span><b>${title}</b></span><span class="badge ${v.success ? "ok" : "fail"}">${v.success ? "lifted " + v.lift_cm + " cm" : "missed"}</span></div>
         <video muted playsinline preload="auto" controls src="${v.video}" style="aspect-ratio:4/3"></video>
         <div class="facts">cube at ${v.speed * 100} cm/s · cube moves ${(v.speed * v.delay / 10).toFixed(1)} cm during the delay · seed ${v.seed} · ${v.matches_log ? "re-simulated, matches the logged run" : "does not match log"}</div>`);

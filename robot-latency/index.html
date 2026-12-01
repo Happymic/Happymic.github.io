@@ -307,13 +307,19 @@
   <h3>Runs that succeeded</h3>
   <div class="vgrid">
     <div class="vcard">
+      <div class="vt">Agent, Qwen3.8-27B on 4 TPU chips · kitchen <span class="badge ok">success, 35 s</span></div>
+      <video id="v-tpu27_kitchen_rt" controls muted playsinline preload="metadata" poster="media/fourrooms/tpu27_kitchen_rt_poster.jpg" src="media/fourrooms/tpu27_kitchen_rt.mp4"></video>
+      <div class="vbar">Speed <div class="seg speed" data-for="#v-tpu27_kitchen_rt"><button data-rate="1" aria-pressed="true">1×</button><button data-rate="5" aria-pressed="false">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
+      <div class="vd">Bowl into the drawer, drawer closed, 5 calls, real time. 4 of 5 runs; the 35B model on the Thor: 0 of 5.</div>
+    </div>
+    <div class="vcard">
       <div class="vt">π0.5 action model · kitchen <span class="badge ok">success, 24 s</span></div>
       <video id="v-pi05_kitchen_rt" controls muted playsinline preload="metadata" poster="media/fourrooms/pi05_kitchen_rt_poster.jpg" src="media/fourrooms/pi05_kitchen_rt.mp4"></video>
       <div class="vbar">Speed <div class="seg speed" data-for="#v-pi05_kitchen_rt"><button data-rate="1" aria-pressed="true">1×</button><button data-rate="5" aria-pressed="false">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
       <div class="vd">Bowl into the drawer, drawer closed. 3 of 3 runs.</div>
     </div>
     <div class="vcard">
-      <div class="vt">Agent on the Cloud TPU · factory <span class="badge ok">success, 41 s</span></div>
+      <div class="vt">Agent, Qwen3.5-9B on 1 TPU chip · factory <span class="badge ok">success, 41 s</span></div>
       <video id="v-tpu_factory_rt" controls muted playsinline preload="metadata" poster="media/fourrooms/tpu_factory_rt_poster.jpg" src="media/fourrooms/tpu_factory_rt.mp4"></video>
       <div class="vbar">Speed <div class="seg speed" data-for="#v-tpu_factory_rt"><button data-rate="1" aria-pressed="true">1×</button><button data-rate="5" aria-pressed="false">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
       <div class="vd">Three red cubes off the moving belt, 4 calls. 1 of 3 runs.</div>
@@ -345,7 +351,12 @@
   </div>
   <p class="small">Each video prints the clock, the robot's state (waiting for the model or running) and the number of calls so far.</p>
 
-  <h3>All four rooms at once, served by one TPU: what each robot sends, gets and does</h3>
+  <h3>All four rooms at once, served by Qwen3.8-27B on four TPU chips</h3>
+  <video id="v-tpu27-2x2" controls muted playsinline preload="metadata" poster="media/fourrooms/tpu27_2x2_poster.jpg" style="width:100%;max-width:980px;display:block;border:1px solid var(--line)" src="media/fourrooms/tpu27_2x2.mp4"></video>
+  <div class="vbar" style="margin-top:6px">Speed <div class="seg speed" data-for="#v-tpu27-2x2"><button data-rate="1" aria-pressed="false">1×</button><button data-rate="5" aria-pressed="true">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
+  <p class="small">Run of 1 Dec 2026, 11:47 UTC, seed 1, real time. One Qwen3.8-27B (BF16, split over the 4 chips of one spot Cloud TPU v6e-4, vllm-mot on TorchTPU) answers all four rooms while it also answers four robots of Apple's AMP1 loop (below). Kitchen done in 35 s, factory in 34 s; the workbench and assembly robots use up their 20 calls.</p>
+
+  <h3>All four rooms at once, served by Qwen3.5-9B on one TPU chip: what each robot sends, gets and does</h3>
   <video id="v-2x2" controls muted playsinline preload="metadata" poster="media/fourrooms/tpu_v2_2x2_poster.jpg" style="width:100%;max-width:980px;display:block;border:1px solid var(--line)" src="media/fourrooms/tpu_v2_2x2.mp4"></video>
   <div class="vbar" style="margin-top:6px">Speed <div class="seg speed" data-for="#v-2x2"><button data-rate="1" aria-pressed="false">1×</button><button data-rate="5" aria-pressed="true">5×</button><button data-rate="10" aria-pressed="false">10×</button></div></div>
   <div class="live" id="live-2x2"></div>
@@ -353,22 +364,41 @@
 
   <h3>Every run, successes and failures</h3>
   <div class="tablewrap" style="max-width:980px">
-    <table class="t"><thead><tr><th>Room</th><th>Task</th><th class="num">Agent, Qwen3.6-35B on the Thor, real time</th><th class="num">Same agent, world paused</th><th class="num">Agent, Qwen3.5-9B on the TPU, real time</th><th class="num">π0.5 action model, real time</th><th class="num">Hand-written script, no model</th></tr></thead>
+    <table class="t"><thead><tr><th>Room</th><th>Task</th><th class="num">Agent, Qwen3.6-35B on the Thor, real time</th><th class="num">Same agent, world paused</th><th class="num">Agent, Qwen3.5-9B on one TPU chip, real time</th><th class="num">Agent, Qwen3.8-27B on four TPU chips, real time</th><th class="num">π0.5 action model, real time</th><th class="num">Hand-written script, no model</th></tr></thead>
     <tbody>
-      <tr><td>Kitchen</td><td>bowl into the bottom drawer, close it</td><td class="num">0 of 5</td><td class="num">1 of 5</td><td class="num">0 of 2</td><td class="num"><b>3 of 3</b></td><td class="num">3 of 3</td></tr>
-      <tr><td>Factory</td><td>3 red cubes off a moving belt into the red bin</td><td class="num"><b>4 of 5</b></td><td class="num">4 of 5</td><td class="num">1 of 3</td><td class="num muted">not trained for it</td><td class="num">2 of 3</td></tr>
-      <tr><td>Workbench</td><td>4 objects into their bins</td><td class="num">0 of 5</td><td class="num">2 of 5</td><td class="num">0 of 3</td><td class="num muted">not trained for it</td><td class="num">3 of 3</td></tr>
-      <tr><td>Assembly</td><td>square nut and round nut onto their pegs</td><td class="num">0 of 5</td><td class="num">0 of 5</td><td class="num">0 of 2</td><td class="num muted">not trained for it</td><td class="num">2 of 3</td></tr>
+      <tr><td>Kitchen</td><td>bowl into the bottom drawer, close it</td><td class="num">0 of 5</td><td class="num">1 of 5</td><td class="num">0 of 2</td><td class="num"><b>4 of 5</b></td><td class="num"><b>3 of 3</b></td><td class="num">3 of 3</td></tr>
+      <tr><td>Factory</td><td>3 red cubes off a moving belt into the red bin</td><td class="num"><b>4 of 5</b></td><td class="num">4 of 5</td><td class="num">1 of 3</td><td class="num"><b>4 of 5</b></td><td class="num muted">not trained for it</td><td class="num">2 of 3</td></tr>
+      <tr><td>Workbench</td><td>4 objects into their bins</td><td class="num">0 of 5</td><td class="num">2 of 5</td><td class="num">0 of 3</td><td class="num">0 of 5</td><td class="num muted">not trained for it</td><td class="num">3 of 3</td></tr>
+      <tr><td>Assembly</td><td>square nut and round nut onto their pegs</td><td class="num">0 of 5</td><td class="num">0 of 5</td><td class="num">0 of 2</td><td class="num">0 of 5</td><td class="num muted">not trained for it</td><td class="num">2 of 3</td></tr>
     </tbody></table>
   </div>
-  <p class="small">Belt speed 0.03 m/s. Limits per run: 20 model calls or 900 s. The released π0.5 checkpoint is the LIBERO one, so it is run only in the kitchen (a LIBERO scene), on the Thor's GPU. One TPU run has no valid kitchen and assembly result, so those have 2 runs. The hand-written scripts use the simulator's object positions, except in the factory, where they use the camera. Every count comes from the run's own log.</p>
+  <p class="small">Belt speed 0.03 m/s. Limits per run: 20 model calls or 900 s. The released π0.5 checkpoint is the LIBERO one, so it is run only in the kitchen (a LIBERO scene), on the Thor's GPU. One TPU run has no valid kitchen and assembly result, so those have 2 runs. The hand-written scripts use the simulator's object positions, except in the factory, where they use the camera. The 27B column: Qwen3.8-27B BF16 over the 4 chips of one spot TPU v6e-4 (tensor parallel 4), seeds 0–4, same robot calls, limits and prompts as the other agent columns; the conversation keeps at most 24 camera images (older ones are replaced by a note), because the one-chip server refused prompts with more than 32. Every count comes from the run's own log.</p>
 
   <h3>What the runs show</h3>
   <ul>
     <li><b>The agent works where a few calls are enough</b> (factory, 3 to 6 calls). It fails where many precise grasps are needed.</li>
-    <li><b>Its answers are late for a moving object.</b> A cube stays in reach for about 5.5 s. Thor: 18 of 18 answers late (median 39 s). TPU: 14 of 37 late (median 4 s).</li>
+    <li><b>Its answers are late for a moving object.</b> A cube stays in reach for about 5.5 s. Thor: 18 of 18 answers late (median 39 s). TPU, 9B: 14 of 37 late (median 4 s).</li>
     <li><b>π0.5 is fast, but only where it was trained.</b> 0.2 s per call; kitchen 3 of 3; no checkpoint for the other rooms.</li>
+    <li><b>A larger model on four TPU chips solves the kitchen.</b> Same robot calls and seeds: Qwen3.8-27B 4 of 5, the 35B model on the Thor 0 of 5, the 9B model on one chip 0 of 2. Factory 4 of 5 for both larger models. Workbench and assembly stay at 0 of 5.</li>
+    <li><b>The 27B answers in seconds, but the belt is still faster.</b> Code calls took 3.8 s median (90% within 11.3 s) with up to 8 robots on the server: 0.70 s queue and prompt reading, 2.1 s writing the answer (19 ms per token, 88 tokens median), 0.06 s network from the Thor to the Netherlands. 14 of 36 belt calls still came back after the cube had left reach.</li>
   </ul>
+
+  <h3>Apple's AMP1 loop, four robots, on the same TPU server</h3>
+  <video id="v-amp1-2x2" controls muted playsinline preload="metadata" poster="media/fourrooms/amp1_tpu27_thor_2x2_poster.jpg" style="width:100%;max-width:760px;display:block;border:1px solid var(--line)" src="media/fourrooms/amp1_tpu27_thor_2x2.mp4"></video>
+  <div class="vbar" style="margin-top:6px">Speed <div class="seg speed" data-for="#v-amp1-2x2"><button data-rate="1" aria-pressed="false">1×</button><button data-rate="5" aria-pressed="false">5×</button><button data-rate="10" aria-pressed="true">10×</button></div></div>
+  <p class="small">Run of 1 Dec 2026, 12:33 UTC. Apple's own AMP1 code (ml-amp, harness amp1_basic, CaP-Gym robosuite tasks), unchanged except for a mesh-hash constant on the Thor's ARM CPU. The four simulations run on the Jetson Thor; Qwen3.8-27B on the TPU writes the code. Cube stacking done in 100 s (20 calls).</p>
+  <div class="tablewrap" style="max-width:980px">
+    <table class="t"><thead><tr><th>Run</th><th>Where the simulations run</th><th>Model server</th><th class="num">Solved</th><th class="num">Calls per episode</th><th class="num">Call p50 / p90</th><th>Episodes not solved</th></tr></thead>
+    <tbody>
+      <tr><td>cube lifting ×4</td><td>PC</td><td>Qwen3.8-27B, TPU v6e-4</td><td class="num"><b>3 of 4</b></td><td class="num">14–76</td><td class="num">3.8 / 14.4 s</td><td>1 ended by the model after 76 calls with the cube not lifted</td></tr>
+      <tr><td>cube stacking ×4</td><td>PC</td><td>Qwen3.8-27B, TPU v6e-4</td><td class="num">1 of 4</td><td class="num">31–491</td><td class="num">5.1 / 13.0 s</td><td>1 used up its motion budget; 1 prompt grew past the server's 65,536-token limit; 1 kept asking for camera views without moving (~490 calls in 46 min), stopped by hand</td></tr>
+      <tr><td>lifting, stacking, restacking, nut assembly</td><td>Jetson Thor</td><td>Qwen3.8-27B, TPU v6e-4</td><td class="num">1 of 4</td><td class="num">20–154</td><td class="num">5.4 / 8.0 s</td><td>lifting: ended by the model, cube not lifted; nut assembly: used up its motion budget; restacking: prompt past 65,536 tokens</td></tr>
+      <tr><td>cube lifting ×4</td><td>Jetson Thor</td><td>Qwen3.6-35B, on the Thor (llama.cpp)</td><td class="num">1 of 4</td><td class="num">13–74</td><td class="num">15.5–27.6 s (p50 per robot)</td><td>3 used up their motion budget</td></tr>
+      <tr><td>lifting, stacking, restacking, nut assembly</td><td>Jetson Thor</td><td>Qwen3.6-35B, on the Thor (llama.cpp)</td><td class="num">1 of 4</td><td class="num">17–67</td><td class="num">20.8–36.3 s (p50 per robot)</td><td>stacking solved; the other three used up their motion budget</td></tr>
+      <tr><td>cube lifting ×4 (30 Nov)</td><td>PC</td><td>Qwen3.5-9B, TPU v6e-1</td><td class="num">0 of 4</td><td class="num">26–78</td><td class="num">6.9 / 14.4 s</td><td>all four</td></tr>
+    </tbody></table>
+  </div>
+  <p class="small">AMP1 stops the simulated world while the model thinks (as in the paper), so late answers cost time, not success; the four rooms above do not stop. These AMP1 runs on the 27B and the four-room 27B runs used the server at the same time: up to 8 robots, up to 7 requests in flight. Each run is one episode per robot, so these are counts, not rates. CaP-Gym does not fix the scene layout per trial, so layouts differ between runs. TPU cost of all 27B runs today: about $11 (spot v6e-4 at $7.13 per hour, 11:24–12:51 UTC, plus about $0.7 for a first spot machine that Google took back during set-up).</p>
 
   <details class="more">
     <summary>Detail from the first TPU run (30 Nov, older robot calls, 0 of 4 rooms)</summary>
