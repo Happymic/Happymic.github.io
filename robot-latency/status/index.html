@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Robot agent serving: status</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header>
+  <h1>Robot agents that learn which capability to use, and where to run it</h1>
+  <p class="sub">Status on 2 December 2026. Every chart is computed from raw run files; numbers were rechecked against them.</p>
+  <nav class="tabs" role="tablist">
+    <button data-tab="overview">Overview</button>
+    <button data-tab="agent">Agent and learning</button>
+    <button data-tab="hw">Serving and hardware</button>
+    <button data-tab="demos">Demos</button>
+  </nav>
+</header>
+<main>
+<section id="overview" class="tab">
+  <h2>What the system does</h2>
+  <ul class="plain">
+    <li>A robot gets a task. The runtime chooses how to do each step: a stored skill, a hand controller, a small learned policy, the large VLA π0.5, or an LLM planner that writes code.</li>
+    <li>Each model runs in the cloud (TPU first, GPU as baseline) or on the robot. The serving layer decides where and when.</li>
+    <li>Over time the system stores what worked and trains small specialists for frequent tasks, so it calls the large models less.</li>
+  </ul>
+  
+<svg class="arch" viewBox="0 0 760 380" width="100%" role="img" aria-label="System architecture with status">
+  <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0,0 L8,4 L0,8 z" class="arrowhead"/></marker>
+    <marker id="ahA" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0,0 L8,4 L0,8 z" class="arrowhead-acc"/></marker></defs>
+
+  <rect class="box ok" x="10" y="20" width="190" height="70" rx="6"/>
+  <text class="bt" x="105" y="48" text-anchor="middle">Task stream</text>
+  <text class="bs" x="105" y="68" text-anchor="middle">goals, arrivals, deadlines</text>
+
+  <rect class="box part" x="235" y="20" width="320" height="70" rx="6"/>
+  <text class="bt" x="395" y="43" text-anchor="middle">Agent runtime</text>
+  <text class="bs" x="395" y="62" text-anchor="middle">picks per step: stored skill · controller ·</text>
+  <text class="bs" x="395" y="78" text-anchor="middle">small policy · π0.5 (VLA) · LLM planner</text>
+
+  <rect class="box part" x="585" y="20" width="165" height="70" rx="6"/>
+  <text class="bt" x="667" y="43" text-anchor="middle">Robots</text>
+  <text class="bs" x="667" y="62" text-anchor="middle">simulation, sensors,</text>
+  <text class="bs" x="667" y="78" text-anchor="middle">independent evaluator</text>
+
+  <line class="flow" x1="200" y1="45" x2="233" y2="45" marker-end="url(#ah)"/>
+  <line class="flow" x1="555" y1="55" x2="583" y2="55" marker-end="url(#ah)"/>
+
+  <rect class="box part" x="10" y="135" width="190" height="90" rx="6"/>
+  <text class="bt" x="105" y="160" text-anchor="middle">Skill memory</text>
+  <text class="bs" x="105" y="180" text-anchor="middle">programs, policies,</text>
+  <text class="bs" x="105" y="196" text-anchor="middle">versions, conditions,</text>
+  <text class="bs" x="105" y="212" text-anchor="middle">shared by all robots</text>
+  <path class="flow" d="M200,150 H216 V75 H233" marker-end="url(#ah)"/>
+  <text class="bs" x="212" y="122" text-anchor="end">reuse</text>
+
+  <rect class="band" x="235" y="122" width="320" height="150" rx="6"/>
+  <text class="bt" x="249" y="143">Serving layer: where and when</text>
+  <rect class="box miss" x="249" y="153" width="292" height="40" rx="5"/>
+  <text class="bs" x="395" y="177" text-anchor="middle">live load and deadline-risk forecast</text>
+  <rect class="box part" x="249" y="203" width="141" height="56" rx="5"/>
+  <text class="bs" x="319" y="224" text-anchor="middle">Cloud: TPU v6e</text>
+  <text class="bs" x="319" y="241" text-anchor="middle">(primary), GPU</text>
+  <rect class="box ok" x="400" y="203" width="141" height="56" rx="5"/>
+  <text class="bs" x="470" y="224" text-anchor="middle">Edge: Jetson Thor,</text>
+  <text class="bs" x="470" y="241" text-anchor="middle">Orin NX, CPU</text>
+  <line class="flow" x1="300" y1="90" x2="300" y2="120" marker-end="url(#ah)"/>
+  <text class="bs" x="308" y="110">model calls</text>
+  <line class="flow accent miss-line" x1="490" y1="151" x2="490" y2="93" marker-end="url(#ahA)"/>
+  <text class="bs accent-t" x="498" y="118">load-aware choice</text>
+
+  <rect class="box part" x="10" y="305" width="740" height="62" rx="6"/>
+  <text class="bt" x="380" y="330" text-anchor="middle">Slow loop: learn from experience</text>
+  <text class="bs" x="380" y="350" text-anchor="middle">profile → decide if it is worth it → build (distil, train) → validate → deploy to edge or cloud</text>
+  <line class="flow" x1="667" y1="90" x2="667" y2="303" marker-end="url(#ah)"/>
+  <text class="bs" x="675" y="200">outcomes,</text>
+  <text class="bs" x="675" y="216">traces</text>
+  <line class="flow" x1="105" y1="305" x2="105" y2="227" marker-end="url(#ah)"/>
+  <text class="bs" x="113" y="270">new skills</text>
+</svg>
+<div class="legend">
+  <span><i class="lg ok"></i>working and measured</span>
+  <span><i class="lg part"></i>partly built (mechanism level)</span>
+  <span><i class="lg miss"></i>missing</span>
+</div>
+  <h2>The main experiment</h2>
+  <p>Run the same stream of tasks under six configurations. Keep safety, deadlines, success and generalization fixed.
+  Measure the <b>compute cost per task delivered on time</b>, and check whether it falls as experience accumulates.</p>
+  <div class="tablewrap"><table class="t cfg"><thead><tr><th>Configuration</th><th>Skill memory</th><th>Picks per step</th><th>Sees server load</th><th>Learns specialists</th></tr></thead>
+  <tbody><tr><td>VLA only</td><td></td><td></td><td></td><td></td></tr><tr><td>LLM planner + VLA</td><td></td><td></td><td></td><td></td></tr><tr><td>Static skill reuse</td><td>✓</td><td></td><td></td><td></td></tr><tr><td>Adaptive selector</td><td>✓</td><td>✓</td><td></td><td></td></tr><tr><td>Load-aware selector</td><td>✓</td><td>✓</td><td>✓</td><td></td></tr><tr><td>Full lifelong system</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr></tbody></table></div>
+  <p class="muted">Not measured yet. The runner and the continuous system were started on 2 December.</p>
+  <h2>What we know so far</h2>
+  <div class="tablewrap"><table class="t known"><thead><tr><th>Question</th><th>Answer</th><th></th></tr></thead><tbody><tr><td>Can a cheap edge board run the big robot model?</td><td>Only Jetson Thor is fast enough. On Orin NX, π0.5 needs about 0.9 s per call and success drops by more than half.</td><td><a href="#hw-edge" class="jump">details</a></td></tr><tr><td>Can a small specialist replace it on the edge?</td><td>Yes for one task: 84/100 vs 88/100, and it runs in 33 ms on Orin NX.</td><td><a href="#ag-spec" class="jump">details</a></td></tr><tr><td>Does picking the capability per step help?</td><td>It matched the best fixed choice (5/12), it did not beat it. The causes are known.</td><td><a href="#ag-sel" class="jump">details</a></td></tr><tr><td>Why does the LLM planner alone fail?</td><td>Waiting for the model used most of the deadline; its calls get 3× slower when others share the server.</td><td><a href="#ag-load" class="jump">details</a></td></tr><tr><td>Do stored skills survive a change in the world?</td><td>Not alone (0/6). With a fallback the system still delivers (5/6).</td><td><a href="#ag-shift" class="jump">details</a></td></tr><tr><td>Can live robot calls share a GPU with training?</td><td>Yes with a priority stream; a static split of the GPU is worst.</td><td><a href="#hw-gpu" class="jump">details</a></td></tr><tr><td>Do faster TPU kernels let one chip serve more robots?</td><td>8 robots ran 92/96 % on time with the new path; the same-setup control is still missing.</td><td><a href="#hw-tpu" class="jump">details</a></td></tr></tbody></table></div>
+  <h2>Requirements (73, audited against code on 2 December)</h2>
+  <svg class="chart" viewBox="0 0 640 34" width="100%" style="max-width:640px" role="img"><g><title>Implemented: 19 of 73</title><rect class="s4" x="0.0" y="4" width="164.5" height="22" rx="3"/></g><g><title>Measured in experiments: 7 of 73</title><rect class="s3" x="166.5" y="4" width="60.6" height="22" rx="3"/></g><g><title>Partial: 39 of 73</title><rect class="s2" x="229.1" y="4" width="337.6" height="22" rx="3"/></g><g><title>Missing: 8 of 73</title><rect class="s1" x="568.7" y="4" width="69.3" height="22" rx="3"/></g></svg><div class="legend"><span><i class="sw s4"></i>19 implemented</span><span><i class="sw s3"></i>7 measured in experiments</span><span><i class="sw s2"></i>39 partial</span><span><i class="sw s1"></i>8 missing</span></div>
+  <h2>Running now</h2>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Work</th><th>Hardware</th></tr></thead><tbody><tr><td>Load-aware selection; validated-only skills; fix the selector&#x27;s three defects</td><td>Jetson Thor</td></tr><tr><td>One continuously running system; the six-configuration runner; safety monitor</td><td>RTX 5090, DoC GPUs</td></tr><tr><td>Runtime decision: is a specialist worth building now?</td><td>RTX 4060, DoC GPU, Orin</td></tr><tr><td>Real cloud–edge loop over the network; CPU-only edge</td><td>Orin, Thor, RTX 3070, DoC</td></tr><tr><td>Five-robot factory and five households</td><td>RTX 5090</td></tr><tr><td>Serving and background training on one TPU chip (approved run)</td><td>TPU v6e-1</td></tr></tbody></table></div>
+</section>
+<section id="agent" class="tab">
+<article class="card" id="ag-sel">
+  <h3>Choosing a capability per step</h3>
+  <dl class="facts">
+    <dt>Question</dt><dd>Does a selector that picks the capability for each step do better than any fixed choice?</dd>
+    <dt>Setup</dt><dd>4 rooms (kitchen, factory, workbench, assembly) × 3 seeds = 12 tasks per condition; Jetson Thor runs the rooms and the LLM (Qwen3.6-35B-A3B).</dd>
+  </dl>
+  <div class="figure"><p class="figcap">Tasks delivered on time, out of 12</p><svg class="chart" viewBox="0 0 640 206" role="img" width="100%" style="max-width:640px"><text class="lab" x="240" y="23" text-anchor="end">Selector (picks per step)</text><g class="hit"><title>Selector (picks per step): 5 of 12 delivered on time</title><rect x="250" y="8" width="380" height="24" class="hitbox"/><path class="bar acc" d="M250,11 H371.0 Q375.0,11 375.0,15 V23 Q375.0,27 371.0,27 H250 Z"/></g><text class="val" x="381.0" y="23">5 / 12</text><text class="lab" x="240" y="53" text-anchor="end">Stored programs only</text><g class="hit"><title>Stored programs only: 5 of 12 delivered on time</title><rect x="250" y="38" width="380" height="24" class="hitbox"/><path class="bar" d="M250,41 H371.0 Q375.0,41 375.0,45 V53 Q375.0,57 371.0,57 H250 Z"/></g><text class="val" x="381.0" y="53">5 / 12</text><text class="lab" x="240" y="83" text-anchor="end">Hand controllers only</text><g class="hit"><title>Hand controllers only: 5 of 12 delivered on time</title><rect x="250" y="68" width="380" height="24" class="hitbox"/><path class="bar" d="M250,71 H371.0 Q375.0,71 375.0,75 V83 Q375.0,87 371.0,87 H250 Z"/></g><text class="val" x="381.0" y="83">5 / 12</text><text class="lab" x="240" y="113" text-anchor="end">π0.5 (VLA) only</text><g class="hit"><title>π0.5 (VLA) only: 2 of 12 delivered on time</title><rect x="250" y="98" width="380" height="24" class="hitbox"/><path class="bar" d="M250,101 H296.0 Q300.0,101 300.0,105 V113 Q300.0,117 296.0,117 H250 Z"/></g><text class="val" x="306.0" y="113">2 / 12</text><text class="lab" x="240" y="143" text-anchor="end">Extracted skills only</text><g class="hit"><title>Extracted skills only: 2 of 12 delivered on time</title><rect x="250" y="128" width="380" height="24" class="hitbox"/><path class="bar" d="M250,131 H296.0 Q300.0,131 300.0,135 V143 Q300.0,147 296.0,147 H250 Z"/></g><text class="val" x="306.0" y="143">2 / 12</text><text class="lab" x="240" y="173" text-anchor="end">LLM planner writes code</text><g class="hit"><title>LLM planner writes code: 0 of 12 delivered on time</title><rect x="250" y="158" width="380" height="24" class="hitbox"/><path class="bar" d="M250,161 H250 Q252,161 252,163 V175 Q252,177 250,177 H250 Z"/></g><text class="val" x="258" y="173">0 / 12</text><line class="axis" x1="250" y1="4" x2="250" y2="184"/></svg></div>
+  <p class="take"><b>What it shows.</b> The selector delivered as many tasks as the best fixed choice, without being told which fits each room. It did not beat it. Three design defects explain most of the gap: after a rejection it does not re-rank, it ignores the latency tail, and it guesses for capabilities it has never measured.</p>
+  <p class="limits"><b>Limits.</b> 12 tasks per bar; small differences are noise.</p>
+  <p class="raw">Raw data: <code>e2e3-harness/runs/thor/*-e2-*/episodes.jsonl</code></p>
+</article>
+<article class="card" id="ag-load">
+  <h3>Why the LLM planner alone fails</h3>
+  <dl class="facts">
+    <dt>Question</dt><dd>Where does the planner's time go when several robots share one model server?</dd>
+    <dt>Setup</dt><dd>Every planner call in E2, grouped by how many other model requests were running at the same time.</dd>
+  </dl>
+  <div class="figure"><p class="figcap">Median time per planner call (lower is better)</p><svg class="chart" viewBox="0 0 640 146" role="img" width="100%" style="max-width:640px"><text class="lab" x="240" y="23" text-anchor="end">no other request</text><g class="hit"><title>24 planner calls, median 8.0 s</title><rect x="250" y="8" width="380" height="24" class="hitbox"/><path class="bar" d="M250,11 H325.9516820907593 Q329.9516820907593,11 329.9516820907593,15 V23 Q329.9516820907593,27 325.9516820907593,27 H250 Z"/></g><text class="val" x="335.9516820907593" y="23">8.0 s</text><text class="lab" x="240" y="53" text-anchor="end">about 1 other</text><g class="hit"><title>86 planner calls, median 14.4 s</title><rect x="250" y="38" width="380" height="24" class="hitbox"/><path class="bar" d="M250,41 H390.0909421443939 Q394.0909421443939,41 394.0909421443939,45 V53 Q394.0909421443939,57 390.0909421443939,57 H250 Z"/></g><text class="val" x="400.0909421443939" y="53">14.4 s</text><text class="lab" x="240" y="83" text-anchor="end">about 2 others</text><g class="hit"><title>36 planner calls, median 21.1 s</title><rect x="250" y="68" width="380" height="24" class="hitbox"/><path class="bar" d="M250,71 H457.11656427383423 Q461.11656427383423,71 461.11656427383423,75 V83 Q461.11656427383423,87 457.11656427383423,87 H250 Z"/></g><text class="val" x="467.11656427383423" y="83">21.1 s</text><text class="lab" x="240" y="113" text-anchor="end">about 3 others</text><g class="hit"><title>46 planner calls, median 24.6 s</title><rect x="250" y="98" width="380" height="24" class="hitbox"/><path class="bar" d="M250,101 H491.9650409221649 Q495.9650409221649,101 495.9650409221649,105 V113 Q495.9650409221649,117 491.9650409221649,117 H250 Z"/></g><text class="val" x="501.9650409221649" y="113">24.6 s</text><line class="axis" x1="250" y1="4" x2="250" y2="124"/></svg></div>
+  <p class="take"><b>What it shows.</b> Planner calls take 3× longer with three neighbours, almost all from slower token generation. In 11 of 12 planner-only tasks, waiting for the model used 69–94 % of the deadline. This is the evidence that the selector must see the serving load.</p>
+  <p class="limits"><b>Limits.</b> One server (llama.cpp on Thor), at most 4 requests at once. Queue wait, image encoding and prefill cannot be separated in these traces yet. An earlier claim of “35 s vs 172 s” was wrong: that was one program's retry tail, not planner latency.</p>
+  <p class="raw">Raw data: <code>e2e3-harness/runs/thor/*-e2-*/trace.jsonl</code></p>
+</article>
+<article class="card" id="ag-shift">
+  <h3>Stored skills after the world changes</h3>
+  <dl class="facts">
+    <dt>Question</dt><dd>When the conveyor speeds up, do stored skills notice and does the system recover?</dd>
+    <dt>Setup</dt><dd>Factory room, belt 0.03 → 0.045 m/s, 6 seeds per condition.</dd>
+  </dl>
+  <div class="figure"><p class="figcap">Tasks delivered after the change, out of 6</p><svg class="chart" viewBox="0 0 640 86" role="img" width="100%" style="max-width:640px"><text class="lab" x="240" y="23" text-anchor="end">Selector (falls back to a controller)</text><g class="hit"><title>5 of 6</title><rect x="250" y="8" width="380" height="24" class="hitbox"/><path class="bar acc" d="M250,11 H496.0 Q500.0,11 500.0,15 V23 Q500.0,27 496.0,27 H250 Z"/></g><text class="val" x="506.0" y="23">5 / 6</text><text class="lab" x="240" y="53" text-anchor="end">Stored skills only</text><g class="hit"><title>0 of 6</title><rect x="250" y="38" width="380" height="24" class="hitbox"/><path class="bar" d="M250,41 H250 Q252,41 252,43 V55 Q252,57 250,57 H250 Z"/></g><text class="val" x="258" y="53">0 / 6</text><line class="axis" x1="250" y1="4" x2="250" y2="64"/></svg></div>
+  <p class="take"><b>What it shows.</b> Stored skills check their conditions and refuse to run in the changed world. On their own that means nothing gets done; with the selector the task moves to a hand controller and is delivered.</p>
+  <p class="limits"><b>Limits.</b> One kind of change, 6 seeds.</p>
+  <p class="raw">Raw data: <code>e2e3-harness/runs/*/*e3c-belt-*-shift-*/episodes.jsonl</code></p>
+</article>
+<article class="card" id="ag-spec">
+  <h3>Turning the big model into a small specialist</h3>
+  <dl class="facts">
+    <dt>Question</dt><dd>Can a small policy trained on π0.5's own demonstrations replace it for a frequent task?</dd>
+    <dt>Setup</dt><dd>One LIBERO task, 100 held-out random starts. Teacher: π0.5 on a DoC A30. Student: 23 M parameters (2 × ResNet-18), trained on 269 of the teacher's successful runs.</dd>
+  </dl>
+  <div class="figure"><p class="figcap">Successes on 100 held-out starts</p><svg class="chart" viewBox="0 0 640 116" role="img" width="100%" style="max-width:640px"><text class="lab" x="240" y="23" text-anchor="end">π0.5 teacher (A30 GPU)</text><g class="hit"><title>88 of 100</title><rect x="250" y="8" width="380" height="24" class="hitbox"/><path class="bar" d="M250,11 H510.0 Q514.0,11 514.0,15 V23 Q514.0,27 510.0,27 H250 Z"/></g><text class="val" x="520.0" y="23">88 / 100</text><text class="lab" x="240" y="53" text-anchor="end">Small student, 269 demos</text><g class="hit"><title>84 of 100 (both training seeds)</title><rect x="250" y="38" width="380" height="24" class="hitbox"/><path class="bar acc" d="M250,41 H498.0 Q502.0,41 502.0,45 V53 Q502.0,57 498.0,57 H250 Z"/></g><text class="val" x="508.0" y="53">84 / 100</text><text class="lab" x="240" y="83" text-anchor="end">Small student, 20 demos</text><g class="hit"><title>81 of 100</title><rect x="250" y="68" width="380" height="24" class="hitbox"/><path class="bar" d="M250,71 H489.0 Q493.0,71 493.0,75 V83 Q493.0,87 489.0,87 H250 Z"/></g><text class="val" x="499.0" y="83">81 / 100</text><line class="axis" x1="250" y1="4" x2="250" y2="94"/></svg></div>
+  <p class="take"><b>What it shows.</b> The student keeps most of the teacher's success; the difference is not significant (p = 0.22). It needs no GPU: 33 ms on Orin NX GPU, 88 ms on one Orin CPU core, vs 124 ms for π0.5 on an A30. Building it cost 2,136 A30-seconds, paid back after about 717 successful tasks (245 counting inference time only).</p>
+  <p class="limits"><b>Limits.</b> One task, one scene. 20 demos are significantly worse (p = 0.04). The pay-back figure is offline; the runtime does not yet decide this by itself.</p>
+  <p class="raw">Raw data: <code>t0-distillation/analysis.json</code>, <code>e5-minimal-edge/data/*/*student*.json</code></p>
+</article></section>
+<section id="hw" class="tab">
+<article class="card" id="hw-edge">
+  <h3>How small can the robot&#x27;s own computer be?</h3>
+  <dl class="facts">
+    <dt>Question</dt><dd>Which edge board can run π0.5 fast enough, and what does a slow one cost in success?</dd>
+    <dt>Setup</dt><dd>LIBERO tasks on Jetson Thor, 400 episodes per bar. The Orin NX's best accurate setting needs 870 ms per call; its 900 ms step is emulated on Thor, not run on the Orin.</dd>
+  </dl>
+  <div class="figure"><p class="figcap">Task success at each board&#39;s fastest control step</p><svg class="chart" viewBox="0 0 640 146" role="img" width="100%" style="max-width:640px"><text class="lab" x="240" y="23" text-anchor="end">Thor, FP8, 50 ms step</text><g class="hit"><title>216 of 400 episodes</title><rect x="250" y="8" width="380" height="24" class="hitbox"/><path class="bar acc" d="M250,11 H408.0 Q412.0,11 412.0,15 V23 Q412.0,27 408.0,27 H250 Z"/></g><text class="val" x="418.0" y="23">54 %</text><text class="lab" x="240" y="53" text-anchor="end">Thor, NVFP4, 50 ms step</text><g class="hit"><title>205 of 400 episodes</title><rect x="250" y="38" width="380" height="24" class="hitbox"/><path class="bar" d="M250,41 H399.75 Q403.75,41 403.75,45 V53 Q403.75,57 399.75,57 H250 Z"/></g><text class="val" x="409.75" y="53">51 %</text><text class="lab" x="240" y="83" text-anchor="end">Thor, FP16, 100 ms step</text><g class="hit"><title>148 of 400 episodes</title><rect x="250" y="68" width="380" height="24" class="hitbox"/><path class="bar" d="M250,71 H357.0 Q361.0,71 361.0,75 V83 Q361.0,87 357.0,87 H250 Z"/></g><text class="val" x="367.0" y="83">37 %</text><text class="lab" x="240" y="113" text-anchor="end">Orin NX speed, 900 ms (emulated)</text><g class="hit"><title>116 of 400 episodes</title><rect x="250" y="98" width="380" height="24" class="hitbox"/><path class="bar" d="M250,101 H333.0 Q337.0,101 337.0,105 V113 Q337.0,117 333.0,117 H250 Z"/></g><text class="val" x="343.0" y="113">29 %</text><line class="axis" x1="250" y1="4" x2="250" y2="124"/><line class="ref" x1="475.0" y1="2" x2="475.0" y2="124"/><text class="reflab" x="475.0" y="142" text-anchor="middle">π0.5 FP16 with no delay: 75 %</text></svg></div>
+  <p class="take"><b>What it shows.</b> Only Thor keeps π0.5 at a 50 ms step. At the Orin NX's speed the robot waits most of the time and success falls from 75 % to 29 %. The small specialist does fit the Orin NX (33 ms).</p>
+  <p class="limits"><b>Limits.</b> Orin measured at 25 W only. CPU-only π0.5: 331 s per call on Orin, 11.3 s on Thor.</p>
+  <p class="raw">Raw data: <code>e5-minimal-edge/data/thor/closed_loop/*_episodes.jsonl</code></p>
+</article>
+<article class="card" id="hw-gpu">
+  <h3>Live robot calls and background training on one GPU</h3>
+  <dl class="facts">
+    <dt>Question</dt><dd>How much training can run next to live robot calls before the calls miss their 250 ms budget?</dd>
+    <dt>Setup</dt><dd>RTX 3070, 30 simulated robots, behaviour-cloning training in the background. Bar = most training throughput with at most 0.1 % live misses.</dd>
+  </dl>
+  <div class="figure"><p class="figcap">Background training throughput that keeps robot calls on time (higher is better)</p><svg class="chart" viewBox="0 0 640 176" role="img" width="100%" style="max-width:640px"><text class="lab" x="240" y="23" text-anchor="end">High-priority stream for robot calls</text><g class="hit"><title>67 samples/s</title><rect x="250" y="8" width="380" height="24" class="hitbox"/><path class="bar acc" d="M250,11 H497.8473624138071 Q501.8473624138071,11 501.8473624138071,15 V23 Q501.8473624138071,27 497.8473624138071,27 H250 Z"/></g><text class="val" x="507.8473624138071" y="23">67 samples/s</text><text class="lab" x="240" y="53" text-anchor="end">MPS, background at low priority</text><g class="hit"><title>66 samples/s</title><rect x="250" y="38" width="380" height="24" class="hitbox"/><path class="bar" d="M250,41 H493.5330089136812 Q497.5330089136812,41 497.5330089136812,45 V53 Q497.5330089136812,57 493.5330089136812,57 H250 Z"/></g><text class="val" x="503.5330089136812" y="53">66 samples/s</text><text class="lab" x="240" y="83" text-anchor="end">Default CUDA streams</text><g class="hit"><title>40 samples/s</title><rect x="250" y="68" width="380" height="24" class="hitbox"/><path class="bar" d="M250,71 H396.8041672475416 Q400.8041672475416,71 400.8041672475416,75 V83 Q400.8041672475416,87 396.8041672475416,87 H250 Z"/></g><text class="val" x="406.8041672475416" y="83">40 samples/s</text><text class="lab" x="240" y="113" text-anchor="end">MPS, equal priority</text><g class="hit"><title>40 samples/s</title><rect x="250" y="98" width="380" height="24" class="hitbox"/><path class="bar" d="M250,101 H394.31499935164504 Q398.31499935164504,101 398.31499935164504,105 V113 Q398.31499935164504,117 394.31499935164504,117 H250 Z"/></g><text class="val" x="404.31499935164504" y="113">40 samples/s</text><text class="lab" x="240" y="143" text-anchor="end">Static SM split (green contexts)</text><text class="val muted" x="254" y="143">none (robot calls miss even with no background)</text><line class="axis" x1="250" y1="4" x2="250" y2="154"/></svg></div>
+  <p class="take"><b>What it shows.</b> Giving robot calls a high-priority stream allows the most training. Splitting the GPU statically is worst: robot calls miss even with nothing running beside them.</p>
+  <p class="limits"><b>Limits.</b> The live model is a small stand-in, not π0.5. GPU-side misses only.</p>
+  <p class="raw">Raw data: <code>gpu-tail/runs-2026-12-02-spec/budget_best.json</code></p>
+</article>
+<article class="card" id="hw-multi">
+  <h3>Two models on one GPU</h3>
+  <dl class="facts">
+    <dt>Question</dt><dd>Can π0.5 keep its latency while a world-model planner (V-JEPA 2) shares the GPU?</dd>
+    <dt>Setup</dt><dd>DoC A30, 1,000 control periods of 260 ms. Bar = π0.5 worst-case latency (p99).</dd>
+  </dl>
+  <div class="figure"><p class="figcap">π0.5 worst-case latency, p99 (lower is better)</p><svg class="chart" viewBox="0 0 640 176" role="img" width="100%" style="max-width:640px"><text class="lab" x="240" y="23" text-anchor="end">π0.5 alone</text><g class="hit"><title>π0.5 p99 116.9 ms</title><rect x="250" y="8" width="380" height="24" class="hitbox"/><path class="bar" d="M250,11 H362.9 Q366.9,11 366.9,15 V23 Q366.9,27 362.9,27 H250 Z"/></g><text class="val" x="372.9" y="23">117 ms</text><text class="lab" x="240" y="53" text-anchor="end">+ planner, fixed timetable of slices</text><g class="hit"><title>π0.5 p99 119.0 ms</title><rect x="250" y="38" width="380" height="24" class="hitbox"/><path class="bar acc" d="M250,41 H365.0 Q369.0,41 369.0,45 V53 Q369.0,57 365.0,57 H250 Z"/></g><text class="val" x="375.0" y="53">119 ms</text><text class="lab" x="240" y="83" text-anchor="end">+ planner, slices submitted freely</text><g class="hit"><title>π0.5 p99 173.5 ms</title><rect x="250" y="68" width="380" height="24" class="hitbox"/><path class="bar" d="M250,71 H419.5 Q423.5,71 423.5,75 V83 Q423.5,87 419.5,87 H250 Z"/></g><text class="val" x="429.5" y="83">174 ms</text><text class="lab" x="240" y="113" text-anchor="end">+ planner, greedy</text><g class="hit"><title>π0.5 p99 251.0 ms</title><rect x="250" y="98" width="380" height="24" class="hitbox"/><path class="bar" d="M250,101 H497.0 Q501.0,101 501.0,105 V113 Q501.0,117 497.0,117 H250 Z"/></g><text class="val" x="507.0" y="113">251 ms</text><text class="lab" x="240" y="143" text-anchor="end">+ planner, unsliced</text><g class="hit"><title>π0.5 p99 2,720.0 ms</title><rect x="250" y="128" width="380" height="24" class="hitbox"/><path class="bar" d="M250,131 H546.0 Q550.0,131 550.0,135 V143 Q550.0,147 546.0,147 H250 Z"/></g><text class="val" x="556.0" y="143">2,720 ms  →</text><line class="axis" x1="250" y1="4" x2="250" y2="154"/></svg></div>
+  <p class="take"><b>What it shows.</b> Cutting the planner into slices and running them on a fixed timetable keeps π0.5 almost as fast as running alone (119 vs 117 ms). Without coordination π0.5 slows down up to 23×.</p>
+  <p class="limits"><b>Limits.</b> One run. The same test on TPU is the next approved step.</p>
+  <p class="raw">Raw data: <code>e4-multimodel-serving/runs/doc-a30-pair/a-20261202T044732Z/run.log</code> (values copied)</p>
+</article>
+<article class="card" id="hw-tpu">
+  <h3>TPU kernels: from microbenchmark to robots per chip</h3>
+  <dl class="facts">
+    <dt>Question</dt><dd>Does a faster attention kernel let one TPU v6e chip serve more robots on time?</dd>
+    <dt>Setup</dt><dd>π0.5 action attention on TPU v6e-1. Top: time for one denoising step's attention. Bottom: share of robot calls answered within 180 ms in real serving.</dd>
+  </dl>
+  <div class="figure"><p class="figcap">Attention time per denoising step (lower is better)</p><svg class="chart" viewBox="0 0 640 218" role="img" width="100%" style="max-width:640px"><path class="bar" d="M150,6 H162 Q164,6 164,8 V14 Q164,16 162,16 H150 Z"/><text class="lab" x="170" y="15">current torch path</text><path class="bar acc" d="M309.6,6 H321.6 Q323.6,6 323.6,8 V14 Q323.6,16 321.6,16 H309.6 Z"/><text class="lab" x="329.6" y="15">JAX path</text><text class="lab" x="140" y="52" text-anchor="end">1 robot</text><g class="hit"><title>1 robot, current torch path: 0.21 ms</title><rect class="hitbox" x="150" y="28" width="480" height="16"/><path class="bar" d="M150,30 H155.24444444444444 Q159.24444444444444,30 159.24444444444444,34 V38 Q159.24444444444444,42 155.24444444444444,42 H150 Z"/></g><text class="val" x="165.24444444444444" y="40">0.21 ms</text><g class="hit"><title>1 robot, JAX path: 0.24 ms</title><rect class="hitbox" x="150" y="44" width="480" height="16"/><path class="bar acc" d="M150,46 H156.7111111111111 Q160.7111111111111,46 160.7111111111111,50 V54 Q160.7111111111111,58 156.7111111111111,58 H150 Z"/></g><text class="val" x="166.7111111111111" y="56">0.24 ms</text><text class="lab" x="140" y="98" text-anchor="end">2 robots</text><g class="hit"><title>2 robots, current torch path: 8.30 ms</title><rect class="hitbox" x="150" y="74" width="480" height="16"/><path class="bar" d="M150,76 H514.8 Q518.8,76 518.8,80 V84 Q518.8,88 514.8,88 H150 Z"/></g><text class="val" x="524.8" y="86">8.30 ms</text><g class="hit"><title>2 robots, JAX path: 2.16 ms</title><rect class="hitbox" x="150" y="90" width="480" height="16"/><path class="bar acc" d="M150,92 H242.13333333333333 Q246.13333333333333,92 246.13333333333333,96 V100 Q246.13333333333333,104 242.13333333333333,104 H150 Z"/></g><text class="val" x="252.13333333333333" y="102">2.16 ms</text><text class="lab" x="140" y="144" text-anchor="end">4 robots</text><g class="hit"><title>4 robots, current torch path: 6.76 ms</title><rect class="hitbox" x="150" y="120" width="480" height="16"/><path class="bar" d="M150,122 H446.2666666666667 Q450.2666666666667,122 450.2666666666667,126 V130 Q450.2666666666667,134 446.2666666666667,134 H150 Z"/></g><text class="val" x="456.2666666666667" y="132">6.76 ms</text><g class="hit"><title>4 robots, JAX path: 2.07 ms</title><rect class="hitbox" x="150" y="136" width="480" height="16"/><path class="bar acc" d="M150,138 H237.86666666666667 Q241.86666666666667,138 241.86666666666667,142 V146 Q241.86666666666667,150 237.86666666666667,150 H150 Z"/></g><text class="val" x="247.86666666666667" y="148">2.07 ms</text><text class="lab" x="140" y="190" text-anchor="end">8 robots</text><g class="hit"><title>8 robots, current torch path: 8.24 ms</title><rect class="hitbox" x="150" y="166" width="480" height="16"/><path class="bar" d="M150,168 H512.2222222222222 Q516.2222222222222,168 516.2222222222222,172 V176 Q516.2222222222222,180 512.2222222222222,180 H150 Z"/></g><text class="val" x="522.2222222222222" y="178">8.24 ms</text><g class="hit"><title>8 robots, JAX path: 2.17 ms</title><rect class="hitbox" x="150" y="182" width="480" height="16"/><path class="bar acc" d="M150,184 H242.44444444444446 Q246.44444444444446,184 246.44444444444446,188 V192 Q246.44444444444446,196 242.44444444444446,196 H150 Z"/></g><text class="val" x="252.44444444444446" y="194">2.17 ms</text><line class="axis" x1="150" y1="26" x2="150" y2="212"/></svg><p class="figcap">Robot calls answered within 180 ms (higher is better)</p><svg class="chart" viewBox="0 0 640 172" role="img" width="100%" style="max-width:640px"><path class="bar" d="M150,6 H162 Q164,6 164,8 V14 Q164,16 162,16 H150 Z"/><text class="lab" x="170" y="15">current path (morning run)</text><path class="bar acc" d="M367.20000000000005,6 H379.20000000000005 Q381.20000000000005,6 381.20000000000005,8 V14 Q381.20000000000005,16 379.20000000000005,16 H367.20000000000005 Z"/><text class="lab" x="387.20000000000005" y="15">JAX path (afternoon, 2 runs)</text><text class="lab" x="140" y="52" text-anchor="end">4 robots</text><g class="hit"><title>4 robots, current path (morning run): 100 %</title><rect class="hitbox" x="150" y="28" width="480" height="16"/><path class="bar" d="M150,30 H546.0 Q550.0,30 550.0,34 V38 Q550.0,42 546.0,42 H150 Z"/></g><text class="val" x="556.0" y="40">100 %</text><g class="hit"><title>4 robots, JAX path (afternoon, 2 runs): 100 %</title><rect class="hitbox" x="150" y="44" width="480" height="16"/><path class="bar acc" d="M150,46 H546.0 Q550.0,46 550.0,50 V54 Q550.0,58 546.0,58 H150 Z"/></g><text class="val" x="556.0" y="56">100/100 %</text><text class="lab" x="140" y="98" text-anchor="end">6 robots</text><text class="val muted" x="154" y="86">not run</text><g class="hit"><title>6 robots, JAX path (afternoon, 2 runs): 98 %</title><rect class="hitbox" x="150" y="90" width="480" height="16"/><path class="bar acc" d="M150,92 H536.0 Q540.0,92 540.0,96 V100 Q540.0,104 536.0,104 H150 Z"/></g><text class="val" x="546.0" y="102">95/100 %</text><text class="lab" x="140" y="144" text-anchor="end">8 robots</text><g class="hit"><title>8 robots, current path (morning run): 1 %</title><rect class="hitbox" x="150" y="120" width="480" height="16"/><path class="bar" d="M150,122 H150.0 Q154.0,122 154.0,126 V130 Q154.0,134 150.0,134 H150 Z"/></g><text class="val" x="160.0" y="132">1 %</text><g class="hit"><title>8 robots, JAX path (afternoon, 2 runs): 94 %</title><rect class="hitbox" x="150" y="136" width="480" height="16"/><path class="bar acc" d="M150,138 H522.0 Q526.0,138 526.0,142 V146 Q526.0,150 522.0,150 H150 Z"/></g><text class="val" x="532.0" y="148">92/96 %</text><line class="axis" x1="150" y1="26" x2="150" y2="166"/></svg></div>
+  <p class="take"><b>What it shows.</b> The current path is fine for one robot but jumps to 6.8–8.3 ms once 2 or more robots are batched; the JAX path stays at about 2 ms. In real serving, 8 robots got 92/96 % on time with the JAX path.</p>
+  <p class="limits"><b>Limits.</b> The old-path numbers come from a morning run with a different setup; the same-setup control was lost. Not yet attributable to the kernel.</p>
+  <p class="raw">Raw data: <code>e7-rows/pallas_bridge.json</code>, <code>e7-rows-repeat/robots*.json</code>, <code>k2-load-jax/robots*.json</code></p>
+</article></section>
+<section id="demos" class="tab">
+  <p class="muted">Real simulation recordings (MuJoCo), shown at 5× by default.</p>
+  
+<article class="card demo" id="d1">
+  <h3>The selector skips a stale program and uses π0.5</h3>
+  <div class="vids n1"><figure><video src="media/20261202T060022Z-e2-kitchen-selector-s11.mp4" muted playsinline controls preload="metadata"></video></figure></div>
+  <div class="speed"><span>Speed</span><button data-r="1">1×</button><button data-r="5" class="on">5×</button><button data-r="10">10×</button>
+  <button class="play">Play together</button></div>
+  <ol><li>Kitchen task, deadline 120 s.</li><li>The best stored program fails its precondition check (11.9 s) and is skipped.</li><li>The selector falls back to π0.5, which finishes the task.</li></ol>
+  <p class="take"><span class="badge ok">delivered</span> Delivered at 74.4 s</p>
+</article>
+<article class="card demo" id="d2">
+  <h3>The world changes: stored skills are rejected, a controller takes over</h3>
+  <div class="vids n2"><figure><video src="media/20261202T051124Z-e3c-belt-selector-shift-s22.mp4" muted playsinline controls preload="metadata"></video><figcaption>Selector: falls back to the controller</figcaption></figure><figure><video src="media/20261202T050954Z-e3c-belt-memory-shift-s22.mp4" muted playsinline controls preload="metadata"></video><figcaption>Stored skills only: every attempt rejected</figcaption></figure></div>
+  <div class="speed"><span>Speed</span><button data-r="1">1×</button><button data-r="5" class="on">5×</button><button data-r="10">10×</button>
+  <button class="play">Play together</button></div>
+  <ol><li>The conveyor runs 1.5× faster than when the skills were recorded.</li><li>Left: the selector sees the stored skills fail their check and switches to a hand controller.</li><li>Right: with stored skills only, every attempt is rejected and nothing gets picked.</li></ol>
+  <p class="take"><span class="badge ok">delivered</span> Left delivered at 20.2 s; right not delivered</p>
+</article>
+<article class="card demo" id="d3">
+  <h3>Experience makes the same task faster</h3>
+  <div class="vids n2"><figure><video src="media/20261202T054159Z-e2-kitchen-replay-s10.mp4" muted playsinline controls preload="metadata"></video><figcaption>Stored program from an earlier success</figcaption></figure><figure><video src="media/20261202T053459Z-e2-kitchen-planner-s10.mp4" muted playsinline controls preload="metadata"></video><figcaption>LLM planner writes the code from scratch</figcaption></figure></div>
+  <div class="speed"><span>Speed</span><button data-r="1">1×</button><button data-r="5" class="on">5×</button><button data-r="10">10×</button>
+  <button class="play">Play together</button></div>
+  <ol><li>Same kitchen task, same seed, deadline 120 s.</li><li>Left: a program stored from an earlier planner success runs again; one LLM-free attempt.</li><li>Right: the planner reasons and writes code turn by turn; most of the time is spent waiting for the model.</li></ol>
+  <p class="take"><span class="badge ok">delivered</span> Left delivered at 45.9 s; right failed at 152 s</p>
+</article>
+<article class="card demo" id="d4">
+  <h3>Fall back, learn, reuse (mechanism shown; task not closed)</h3>
+  <div class="vids n1"><figure><video src="media/20261202T054357Z-e2-workbench-selector-s10.mp4" muted playsinline controls preload="metadata"></video></figure></div>
+  <div class="speed"><span>Speed</span><button data-r="1">1×</button><button data-r="5" class="on">5×</button><button data-r="10">10×</button>
+  <button class="play">Play together</button></div>
+  <ol><li>UR5e workbench: the hand controller and a program learned on the kitchen robot both fail to grasp.</li><li>The LLM planner succeeds (163 s). Its code is stored as a new skill.</li><li>The next grasp reuses that skill in 33 s, with no planner call.</li></ol>
+  <p class="take"><span class="badge no">not delivered</span> Not delivered: the room checker never closed the task</p>
+</article>
+</section>
+</main>
+<footer>Earlier results (23 November – 1 December): <a href="../earlier/">earlier page</a>.</footer>
+<script src="app.js"></script>
+</body></html>

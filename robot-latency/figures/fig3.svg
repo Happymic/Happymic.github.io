@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-label="Figure 3: cross-layer capability selection">
+<defs>
+<style>
+text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#111}
+.t{font-size:13px;font-weight:600}
+.h{font-size:14px;font-weight:700}
+.s{font-size:11.5px;fill:#333}
+.xs{font-size:10.5px;fill:#555}
+.box{fill:#fff;stroke:#111;stroke-width:1.2}
+.part{stroke-dasharray:5 3}
+.miss{stroke:#8a8a8a;stroke-dasharray:2 3}
+.band{fill:#f3f4f5;stroke:#c8c8c8;stroke-width:.8}
+.ln{stroke:#333;stroke-width:1.2;fill:none}
+.lnd{stroke:#333;stroke-width:1.2;fill:none;stroke-dasharray:4 3}
+.acc{stroke:#1f4e8c;stroke-width:1.5;fill:none}
+.accd{stroke:#1f4e8c;stroke-width:1.5;fill:none;stroke-dasharray:4 3}
+.acct{fill:#1f4e8c}
+.accbox{fill:#fff;stroke:#1f4e8c;stroke-width:1.6}
+.num{font-size:10.5px;font-weight:700;fill:#fff}
+.dot{fill:#1f4e8c}
+</style>
+<marker id="a" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" fill="#333"/></marker>
+<marker id="aa" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" fill="#1f4e8c"/></marker>
+</defs>
+
+<rect width="960" height="470" fill="#fff"/>
+<text class="h" x="20" y="24">Inputs at each decision point</text>
+<text class="h" x="676" y="24">Candidates (placement)</text>
+<g>
+<rect class="box" x="20" y="38" width="250" height="52" rx="3"/>
+<text class="t" x="32" y="58">Task state</text>
+<text class="s" x="32" y="76">goal, step, remaining deadline D<tspan baseline-shift="sub" font-size="9">rem</tspan></text>
+<rect class="box" x="20" y="100" width="250" height="52" rx="3"/>
+<text class="t" x="32" y="120">Applicability</text>
+<text class="s" x="32" y="138">preconditions, embodiment, version state</text>
+<rect class="box" x="20" y="162" width="250" height="52" rx="3"/>
+<text class="t" x="32" y="182">Expected success p̂<tspan baseline-shift="sub" font-size="9">k</tspan></text>
+<text class="s" x="32" y="200">validated posterior from past outcomes</text>
+<rect class="accbox" x="20" y="224" width="250" height="52" rx="3"/>
+<text class="t" x="32" y="244">Predicted latency L̂<tspan baseline-shift="sub" font-size="9">k</tspan> (live)</text>
+<text class="s" x="32" y="262">queue wait + service time, from the gateway</text>
+<rect class="box" x="20" y="286" width="250" height="52" rx="3"/>
+<text class="t" x="32" y="306">Cost c<tspan baseline-shift="sub" font-size="9">k</tspan> per device class</text>
+<text class="s" x="32" y="324">cloud accelerator-s, edge device-s</text>
+</g>
+<g>
+<line class="ln" x1="270" y1="64" x2="356" y2="170" marker-end="url(#a)"/>
+<line class="ln" x1="270" y1="126" x2="356" y2="180" marker-end="url(#a)"/>
+<line class="ln" x1="270" y1="188" x2="356" y2="190" marker-end="url(#a)"/>
+<line class="acc" x1="270" y1="250" x2="356" y2="200" marker-end="url(#aa)"/>
+<line class="ln" x1="270" y1="312" x2="356" y2="210" marker-end="url(#a)"/>
+</g>
+<rect class="accbox" x="360" y="120" width="290" height="140" rx="4"/>
+<text class="t" x="505" y="144" text-anchor="middle">Cross-layer selector</text>
+<text class="s" x="376" y="168">1. keep applicable k</text>
+<text class="s" x="376" y="188">2. P<tspan baseline-shift="sub" font-size="9">k</tspan> = P(L<tspan baseline-shift="sub" font-size="9">k</tspan> ≤ D<tspan baseline-shift="sub" font-size="9">rem</tspan>) · p̂<tspan baseline-shift="sub" font-size="9">k</tspan>, tail included</text>
+<text class="s" x="376" y="208">3. choose min expected cost with P<tspan baseline-shift="sub" font-size="9">k</tspan> ≥ τ</text>
+<text class="s" x="376" y="228">4. on failure: re-rank with the time left</text>
+<text class="xs" x="376" y="248">unmeasured candidates rank after measured ones</text>
+<g>
+<rect class="box" x="676" y="38" width="268" height="52" rx="3"/>
+<text class="t" x="688" y="58">LLM / VLM planner (cloud)</text>
+<text class="s" x="688" y="76">median call 8.0 s alone, 24.6 s with ~3 others</text>
+<rect class="box" x="676" y="100" width="268" height="52" rx="3"/>
+<text class="t" x="688" y="120">VLA, π0.5 (cloud or Thor)</text>
+<text class="s" x="688" y="138">Thor 42 ms (FP8); TPU v6e p50 85 ms</text>
+<rect class="box" x="676" y="162" width="268" height="52" rx="3"/>
+<text class="t" x="688" y="182">Executable program (edge)</text>
+<text class="s" x="688" y="200">stored from an earlier success</text>
+<rect class="box" x="676" y="224" width="268" height="52" rx="3"/>
+<text class="t" x="688" y="244">Specialist policy (edge)</text>
+<text class="s" x="688" y="262">distilled student: 33 ms on Orin NX GPU</text>
+<rect class="box" x="676" y="286" width="268" height="52" rx="3"/>
+<text class="t" x="688" y="306">Analytic controller (edge)</text>
+<text class="s" x="688" y="324">IK / OSC, navigation; no model call</text>
+</g>
+<g>
+<line class="ln" x1="650" y1="170" x2="674" y2="64" marker-end="url(#a)"/>
+<line class="ln" x1="650" y1="180" x2="674" y2="126" marker-end="url(#a)"/>
+<line class="ln" x1="650" y1="190" x2="674" y2="188" marker-end="url(#a)"/>
+<line class="ln" x1="650" y1="200" x2="674" y2="250" marker-end="url(#a)"/>
+<line class="ln" x1="650" y1="210" x2="674" y2="312" marker-end="url(#a)"/>
+</g>
+<path class="lnd" d="M810,338 V380 H145 V340" marker-end="url(#a)"/>
+<text class="xs" x="480" y="398" text-anchor="middle">measured latency, outcome and cost of every call update the profiles and the success posterior</text>
+<text class="xs" x="20" y="430">Latencies are examples from this project's runs (Section 6): planner calls by concurrency in E2; π0.5 on Thor (E5) and on one TPU v6e</text>
+<text class="xs" x="20" y="446">serving 4 robots; the student on Orin NX (E5). The load-aware mode is implemented; its evaluation in runs is pending.</text>
+</svg>

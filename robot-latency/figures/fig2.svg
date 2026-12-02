@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Figure 2: system architecture">
+<defs>
+<style>
+text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#111}
+.t{font-size:13px;font-weight:600}
+.h{font-size:14px;font-weight:700}
+.s{font-size:11.5px;fill:#333}
+.xs{font-size:10.5px;fill:#555}
+.box{fill:#fff;stroke:#111;stroke-width:1.2}
+.part{stroke-dasharray:5 3}
+.miss{stroke:#8a8a8a;stroke-dasharray:2 3}
+.band{fill:#f3f4f5;stroke:#c8c8c8;stroke-width:.8}
+.ln{stroke:#333;stroke-width:1.2;fill:none}
+.lnd{stroke:#333;stroke-width:1.2;fill:none;stroke-dasharray:4 3}
+.acc{stroke:#1f4e8c;stroke-width:1.5;fill:none}
+.accd{stroke:#1f4e8c;stroke-width:1.5;fill:none;stroke-dasharray:4 3}
+.acct{fill:#1f4e8c}
+.accbox{fill:#fff;stroke:#1f4e8c;stroke-width:1.6}
+.num{font-size:10.5px;font-weight:700;fill:#fff}
+.dot{fill:#1f4e8c}
+</style>
+<marker id="a" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" fill="#333"/></marker>
+<marker id="aa" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" fill="#1f4e8c"/></marker>
+</defs>
+
+<rect width="960" height="600" fill="#fff"/>
+<!-- row 1 -->
+<rect class="box part" x="20" y="20" width="190" height="78" rx="3"/>
+<text class="t" x="115" y="44" text-anchor="middle">Task workload</text>
+<text class="s" x="115" y="63" text-anchor="middle">arrivals, goals, priorities,</text>
+<text class="s" x="115" y="79" text-anchor="middle">relative deadlines</text>
+<rect class="box part" x="250" y="20" width="420" height="78" rx="3"/>
+<text class="t" x="460" y="42" text-anchor="middle">Agent harness</text>
+<rect class="accbox" x="262" y="52" width="150" height="36" rx="3"/>
+<text class="s" x="337" y="75" text-anchor="middle">cross-layer selector</text>
+<rect class="box part" x="420" y="52" width="110" height="36" rx="3"/>
+<text class="s" x="475" y="75" text-anchor="middle">task DAG</text>
+<rect class="box part" x="538" y="52" width="122" height="36" rx="3"/>
+<text class="s" x="599" y="75" text-anchor="middle">verify / recover</text>
+<rect class="box part" x="710" y="20" width="230" height="78" rx="3"/>
+<text class="t" x="825" y="42" text-anchor="middle">Robots (simulation)</text>
+<text class="s" x="825" y="61" text-anchor="middle">factory hall, homes, rooms;</text>
+<text class="s" x="825" y="77" text-anchor="middle">real physics, sensors, controllers</text>
+<line class="ln" x1="210" y1="59" x2="248" y2="59" marker-end="url(#a)"/>
+<line class="ln" x1="670" y1="59" x2="708" y2="59" marker-end="url(#a)"/>
+<text class="xs" x="689" y="52" text-anchor="middle">actions</text>
+<!-- memory / profiles -->
+<rect class="box part" x="20" y="140" width="190" height="64" rx="3"/>
+<text class="t" x="115" y="162" text-anchor="middle">Persistent skill memory</text>
+<text class="s" x="115" y="180" text-anchor="middle">programs, graphs, policies,</text>
+<text class="s" x="115" y="195" text-anchor="middle">versions, validation state</text>
+<rect class="box part" x="20" y="216" width="190" height="56" rx="3"/>
+<text class="t" x="115" y="238" text-anchor="middle">Capability profiles</text>
+<text class="s" x="115" y="256" text-anchor="middle">latency, success, cost per device</text>
+<path class="ln" d="M210,190 H236 V80 H260" marker-end="url(#a)"/>
+<path class="ln" d="M210,244 H236 V190"/>
+<text class="xs" x="20" y="124">applicable skills and priors →</text>
+<!-- serving band -->
+<rect class="band" x="250" y="136" width="420" height="200" rx="4"/>
+<text class="t" x="262" y="156">Execution placement and serving</text>
+<rect class="box" x="262" y="168" width="190" height="74" rx="3"/>
+<text class="t" x="357" y="189" text-anchor="middle">Edge runtime</text>
+<text class="s" x="357" y="207" text-anchor="middle">Jetson Thor, Orin NX, CPU</text>
+<text class="s" x="357" y="223" text-anchor="middle">controllers, programs, specialists</text>
+<rect class="box part" x="468" y="168" width="190" height="74" rx="3"/>
+<text class="t" x="563" y="189" text-anchor="middle">Cloud serving</text>
+<text class="s" x="563" y="207" text-anchor="middle">TPU v6e (primary), GPU baseline</text>
+<text class="s" x="563" y="223" text-anchor="middle">LLM planner, VLA (π0.5)</text>
+<rect class="box part" x="468" y="252" width="190" height="34" rx="3"/>
+<text class="s" x="563" y="273" text-anchor="middle">gateway: queue state, forecast</text>
+<rect class="box miss" x="262" y="252" width="190" height="34" rx="3"/>
+<text class="xs" x="357" y="273" text-anchor="middle">dynamic TPU allocation, disaggregation</text>
+<rect class="box miss" x="262" y="294" width="396" height="30" rx="3"/>
+<text class="xs" x="460" y="313" text-anchor="middle">background learning inside the TPU serving process</text>
+<line class="ln" x1="337" y1="88" x2="337" y2="166" marker-end="url(#a)"/>
+<text class="xs" x="342" y="124">calls</text>
+<path class="acc" d="M468,269 H460 V108 H392 V92" marker-end="url(#aa)"/>
+<text class="xs acct" x="466" y="116">load-aware prediction</text>
+<!-- evaluator / safety -->
+<rect class="box" x="710" y="140" width="230" height="56" rx="3"/>
+<text class="t" x="825" y="162" text-anchor="middle">Independent evaluator</text>
+<text class="s" x="825" y="180" text-anchor="middle">physical success verdict, time</text>
+<rect class="box part" x="710" y="208" width="230" height="56" rx="3"/>
+<text class="t" x="825" y="230" text-anchor="middle">Safety monitor</text>
+<text class="s" x="825" y="248" text-anchor="middle">pre-check, approach guard, stop</text>
+<line class="ln" x1="825" y1="98" x2="825" y2="138" marker-end="url(#a)"/>
+<!-- learning loop band -->
+<rect class="band" x="20" y="380" width="920" height="150" rx="4"/>
+<text class="t" x="32" y="400">Asynchronous learning loop (spare capacity, never blocks the robots)</text>
+<rect class="box" x="32" y="414" width="150" height="56" rx="3"/>
+<text class="s" x="107" y="437" text-anchor="middle">experience store</text>
+<text class="xs" x="107" y="454" text-anchor="middle">traces, verdicts, costs</text>
+<rect class="box part" x="204" y="414" width="150" height="56" rx="3"/>
+<text class="s" x="279" y="437" text-anchor="middle">profiler</text>
+<text class="xs" x="279" y="454" text-anchor="middle">frequency, reuse, cost</text>
+<rect class="accbox" x="376" y="414" width="160" height="56" rx="3"/>
+<text class="s" x="456" y="437" text-anchor="middle">specialization decision</text>
+<text class="xs" x="456" y="454" text-anchor="middle">pay-back vs build cost</text>
+<rect class="box" x="558" y="414" width="150" height="56" rx="3"/>
+<text class="s" x="633" y="437" text-anchor="middle">build</text>
+<text class="xs" x="633" y="454" text-anchor="middle">teacher rollouts, BC</text>
+<rect class="box part" x="730" y="414" width="196" height="56" rx="3"/>
+<text class="s" x="828" y="437" text-anchor="middle">validation gate</text>
+<text class="xs" x="828" y="454" text-anchor="middle">held-out; deploy or roll back</text>
+<line class="ln" x1="182" y1="442" x2="202" y2="442" marker-end="url(#a)"/>
+<line class="ln" x1="354" y1="442" x2="374" y2="442" marker-end="url(#a)"/>
+<line class="ln" x1="536" y1="442" x2="556" y2="442" marker-end="url(#a)"/>
+<line class="ln" x1="708" y1="442" x2="728" y2="442" marker-end="url(#a)"/>
+<path class="ln" d="M825,264 V300 H925 V360 H107 V412" marker-end="url(#a)"/>
+<text class="xs" x="520" y="354" text-anchor="middle">verdicts and traces of every task</text>
+<path class="acc" d="M828,470 V508 H8 V172 H18" marker-end="url(#aa)"/>
+<text class="xs acct" x="440" y="522" text-anchor="middle">validated skills and specialists enter memory; future selection and placement change</text>
+<!-- legend -->
+<rect class="box" x="20" y="560" width="26" height="14" rx="2"/><text class="xs" x="54" y="571">implemented and measured</text>
+<rect class="box part" x="210" y="560" width="26" height="14" rx="2"/><text class="xs" x="244" y="571">partial (mechanism level)</text>
+<rect class="box miss" x="400" y="560" width="26" height="14" rx="2"/><text class="xs" x="434" y="571">missing</text>
+<rect class="accbox" x="520" y="560" width="26" height="14" rx="2"/><text class="xs" x="554" y="571">research mechanism of this work</text>
+</svg>
